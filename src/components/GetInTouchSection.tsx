@@ -4,7 +4,7 @@ import { aboutContent, getInTouchContent } from '@/content/home';
 import { Reveal } from '@/components/ui/Reveal';
 import { CopyEmail } from '@/components/ui/CopyEmail';
 
-const iconLink = 'text-ink hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center';
+const iconLink = 'inline-flex min-h-11 items-center gap-2 rounded-md border border-edge bg-surface px-3 text-sm font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-cobalt hover:text-cobalt active:scale-95 motion-reduce:transform-none';
 
 export function GetInTouchSection() {
 	return (
@@ -21,13 +21,16 @@ export function GetInTouchSection() {
 						</div>
 
 						<div>
-							<a
-								href={`mailto:${aboutContent.email}`}
-								className='text-xl md:text-2xl font-semibold tracking-tight underline decoration-cobalt decoration-2 underline-offset-8 hover:text-cobalt transition-colors break-all'
-							>
-								{aboutContent.email}
-							</a>
-							<div className='mt-5 flex flex-wrap items-center gap-3'>
+							<div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+								<a
+									href={`mailto:${aboutContent.email}`}
+									className='min-w-0 text-xl md:text-2xl font-semibold tracking-tight underline decoration-cobalt decoration-2 underline-offset-8 hover:text-cobalt transition-colors break-all'
+								>
+									{aboutContent.email}
+								</a>
+								<CopyEmail email={aboutContent.email} />
+							</div>
+							<div className='mt-5'>
 								<a
 									href={aboutContent.whatsapp}
 									target='_blank'
@@ -37,14 +40,14 @@ export function GetInTouchSection() {
 								>
 									<FaWhatsapp size={20} aria-hidden /> Chat on WhatsApp
 								</a>
-								<CopyEmail email={aboutContent.email} />
 							</div>
-						<div className='flex mt-2 -ml-3'>
-								<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' className={iconLink}>
-									<FaGithub size={24} />
+							<p className='mt-3 text-sm text-slate'>Jakarta · Remote worldwide · Usually replies within 1 business day</p>
+							<div className='mt-5 flex flex-wrap gap-2'>
+								<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='Angga on GitHub' className={iconLink}>
+									<FaGithub size={20} aria-hidden /> GitHub
 								</a>
-								<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='LinkedIn' className={iconLink}>
-									<FaLinkedin size={24} />
+								<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='Angga on LinkedIn' className={iconLink}>
+									<FaLinkedin size={20} aria-hidden /> LinkedIn
 								</a>
 							</div>
 						</div>

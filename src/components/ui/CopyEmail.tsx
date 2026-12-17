@@ -26,11 +26,13 @@ export function CopyEmail({ email }: { email: string }) {
 		<button
 			type='button'
 			onClick={copy}
-			className='inline-flex min-h-11 items-center gap-1.5 rounded-md border border-edge bg-surface px-3 text-sm font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-cobalt hover:text-cobalt active:scale-95'
+			className='inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-edge bg-surface px-2.5 text-sm font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-cobalt hover:text-cobalt active:scale-95 motion-reduce:transform-none'
+			aria-label={copied ? 'Email address copied' : 'Copy email address'}
+			title='Copy email address'
 			aria-live='polite'
 		>
 			{copied ? <Check className='h-4 w-4 text-ok' aria-hidden /> : <Copy className='h-4 w-4' aria-hidden />}
-			{copied ? 'Copied!' : 'Copy email'}
+			{copied ? <span>Copied!</span> : <span className='sr-only'>Copy email</span>}
 		</button>
 	);
 }
