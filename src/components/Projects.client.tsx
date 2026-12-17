@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { projectsPageContent } from '@/content/home';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { normalizeTechList } from '@/lib/tech';
+import { Reveal } from '@/components/ui/Reveal';
+import { easeOut } from '@/lib/motion';
 
 const PREVIEW_W = 288;
 const PREVIEW_H = 180;
@@ -44,7 +46,7 @@ function TechTags({ tech, limit = 3 }: { tech?: string[]; limit?: number }) {
 function PageHeader({ count }: { count: number }) {
 	return (
 		<header className='mb-12 md:mb-16'>
-			<h1 className='text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95]'>{projectsPageContent.headline}</h1>
+			<Reveal y={36}><h1 className='text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95]'>{projectsPageContent.headline}</h1></Reveal>
 			<p className='mt-6 font-serif text-xl text-slate max-w-[44ch]'>
 				{projectsPageContent.support}
 				{count > 0 && (
@@ -63,11 +65,11 @@ function MobileProjectCard({ project }: { project: Project }) {
 	const meta = [year, project.location].filter(Boolean).join(', ');
 
 	return (
-		<article>
-			<Link href={`/projects/${project.slug.current}`} className='group block rounded-xl border border-line bg-surface overflow-hidden'>
+		<motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.4, ease: easeOut }}>
+			<Link href={`/projects/${project.slug.current}`} className='card-lift group block rounded-xl border border-line bg-surface overflow-hidden'>
 				<div className='relative aspect-[16/10] bg-mist'>
 					{project.mainImage?.asset?.url && (
-						<Image src={project.mainImage.asset.url} alt={project.title} fill sizes='100vw' className='object-cover object-top' />
+						<Image src={project.mainImage.asset.url} alt={project.title} fill sizes='100vw' className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none' />
 					)}
 				</div>
 				<div className='p-5 space-y-3'>
@@ -80,7 +82,7 @@ function MobileProjectCard({ project }: { project: Project }) {
 					</span>
 				</div>
 			</Link>
-		</article>
+		</motion.article>
 	);
 }
 
@@ -109,7 +111,7 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 	const text = excerpt(project, 110);
 
 	return (
-		<li className='grid grid-cols-[6rem_1fr] gap-8'>
+		<motion.li layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35, ease: easeOut }} className='grid grid-cols-[6rem_1fr] gap-8'>
 			{/* Year shows once per group: it encodes the date order instead of numbering rows. */}
 			<p className='text-sm text-slate tabular-nums pt-7'>{year}</p>
 			<Link
@@ -118,11 +120,11 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 				onMouseLeave={() => onHover(null)}
 				onFocus={() => onHover(project)}
 				onBlur={() => onHover(null)}
-				className='group grid grid-cols-[10rem_1fr_auto] items-start gap-6 border-t border-line py-6 transition-colors hover:border-ink'
+				className='group grid grid-cols-[10rem_1fr_auto] items-start gap-6 border-t border-line py-6 transition-all duration-300 hover:border-ink hover:pl-3 motion-reduce:transform-none'
 			>
 				<div className='relative aspect-[16/10] overflow-hidden rounded-lg bg-mist ring-1 ring-line'>
 					{project.mainImage?.asset?.url && (
-						<Image src={project.mainImage.asset.url} alt='' fill sizes='160px' className='object-cover object-top' />
+						<Image src={project.mainImage.asset.url} alt='' fill sizes='160px' className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transform-none' />
 					)}
 				</div>
 				<div className='min-w-0 space-y-2'>
@@ -135,7 +137,7 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 					<ArrowUpRight className='w-5 h-5 text-cobalt opacity-0 -translate-x-1 translate-y-1 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100' aria-hidden />
 				</div>
 			</Link>
-		</li>
+		</motion.li>
 	);
 }
 
@@ -235,17 +237,21 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 					) : (
 						<>
 							<div className='md:hidden space-y-6'>
+								<AnimatePresence mode='popLayout'>
 								{list.map((project) => (
 									<MobileProjectCard key={project._id} project={project} />
 								))}
+								</AnimatePresence>
 							</div>
 
 							<ul className='hidden md:block relative z-10'>
+								<AnimatePresence mode='popLayout'>
 								{list.map((project, i) => {
 									const year = projectYear(project.date);
 									const showYear = i === 0 || year !== projectYear(list[i - 1].date);
 									return <DesktopProjectRow key={project._id} project={project} year={showYear ? year : null} onHover={setHoveredProject} />;
 								})}
+								</AnimatePresence>
 							</ul>
 
 							<AnimatePresence>

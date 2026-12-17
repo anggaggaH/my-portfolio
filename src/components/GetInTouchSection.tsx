@@ -1,8 +1,10 @@
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { LazyContactForm } from '@/components/contact/LazyContactForm';
 import { aboutContent, getInTouchContent } from '@/content/home';
+import { Reveal } from '@/components/ui/Reveal';
+import { CopyEmail } from '@/components/ui/CopyEmail';
 
-const iconLink = 'text-ink hover:text-cobalt transition-colors min-h-11 min-w-11 grid place-items-center';
+const iconLink = 'text-ink hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center';
 
 export function GetInTouchSection() {
 	return (
@@ -10,7 +12,7 @@ export function GetInTouchSection() {
 			<div className='section-grid'>
 				<p className='section-name'>{getInTouchContent.eyebrow}</p>
 				<div className='grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-start'>
-					<div className='space-y-8'>
+					<Reveal><div className='space-y-8'>
 						<div>
 							<h2 id='contact-title' className='section-title'>
 								{getInTouchContent.headline}
@@ -25,7 +27,8 @@ export function GetInTouchSection() {
 							>
 								{aboutContent.email}
 							</a>
-							<div className='flex mt-4 -ml-3'>
+							<div className='mt-5'><CopyEmail email={aboutContent.email} /></div>
+						<div className='flex mt-2 -ml-3'>
 								<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' className={iconLink}>
 									<FaGithub size={24} />
 								</a>
@@ -34,11 +37,11 @@ export function GetInTouchSection() {
 								</a>
 							</div>
 						</div>
-					</div>
+					</div></Reveal>
 
-					<div className='rounded-xl border border-line bg-surface p-6 md:p-8'>
+					<Reveal delay={0.12}><div className='card-lift rounded-xl border border-line bg-surface p-6 md:p-8'>
 						<LazyContactForm />
-					</div>
+					</div></Reveal>
 				</div>
 			</div>
 		</section>

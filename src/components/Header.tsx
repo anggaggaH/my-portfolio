@@ -10,12 +10,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { aboutContent } from '@/content/home';
 import { cn } from '@/lib/utils';
 
-const navLink = 'min-h-11 inline-flex items-center text-sm font-medium text-ink hover:text-cobalt transition-colors cursor-pointer';
+const navLink = 'link-underline min-h-11 inline-flex items-center text-sm font-medium text-ink hover:text-cobalt transition-colors cursor-pointer';
 
 export function Header() {
 	const [isOpen, setIsOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const [mounted, setMounted] = useState(false);
+	const [activeSection, setActiveSection] = useState<string | null>(null);
 	const router = useRouter();
 	const pathname = usePathname();
 
@@ -29,6 +30,17 @@ export function Header() {
 		window.addEventListener('scroll', onScroll, { passive: true });
 		return () => window.removeEventListener('scroll', onScroll);
 	}, []);
+
+	useEffect(() => {
+		if (pathname !== '/') { setActiveSection(null); return; }
+		const ids = ['products', 'about-section', 'get-in-touch'];
+		const observer = new IntersectionObserver(
+			(entries) => entries.forEach((e) => e.isIntersecting && setActiveSection(e.target.id)),
+			{ rootMargin: '-40% 0px -55% 0px' }
+		);
+		ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
+		return () => observer.disconnect();
+	}, [pathname]);
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -61,7 +73,7 @@ export function Header() {
 		setIsOpen(false);
 	};
 
-	const menuItem = 'text-left text-4xl font-semibold tracking-tight hover:text-white/70 transition-colors cursor-pointer min-h-11';
+	const menuItem = 'text-left text-4xl font-semibold tracking-tight hover:text-white/70 transition-all duration-200 hover:translate-x-2 cursor-pointer min-h-11';
 
 	const menu = mounted
 		? createPortal(
@@ -147,7 +159,7 @@ export function Header() {
 					scrolled && !isOpen && 'bg-mist/90 backdrop-blur-md border-b border-line'
 				)}
 			>
-				<div className='max-w-6xl mx-auto px-5 md:px-8 h-16 flex justify-between items-center'>
+				<div className={cn('max-w-6xl mx-auto px-5 md:px-8 flex justify-between items-center transition-all duration-300', scrolled && !isOpen ? 'h-14' : 'h-16')}>
 					<Link
 						href='/'
 						className={cn(
@@ -162,7 +174,7 @@ export function Header() {
 						<button onClick={() => scrollToSection('about-section')} className={navLink}>
 							About Me
 						</button>
-						<button onClick={() => scrollToSection('products')} className={navLink}>Products</button><Link href='/projects' className={navLink}>
+						<button onClick={() => scrollToSection('products')} data-active={activeSection === 'products'} className={navLink}>Products</button><Link href='/projects' className={navLink}>
 							Projects
 						</Link>
 						<button onClick={() => scrollToSection('get-in-touch')} className={navLink}>

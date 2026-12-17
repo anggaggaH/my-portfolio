@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { Project } from '@/types/project';
 import { cn } from '@/lib/utils';
 import { normalizeTechList } from '@/lib/tech';
+import { Reveal } from '@/components/ui/Reveal';
 
 function meta(project: Project) {
 	return [project.date?.slice(0, 4), project.location].filter(Boolean).join(', ');
@@ -35,9 +36,9 @@ function TechTags({ tech }: { tech?: string[] }) {
 function Frame({ project, priority, className }: { project: Project; priority?: boolean; className?: string }) {
 	const url = project.mainImage?.asset?.url;
 	return (
-		<div className={cn('rounded-xl bg-white/10 ring-1 ring-white/20 p-2', className)}>
+		<div className={cn('group rounded-xl bg-white/10 ring-1 ring-white/20 p-2 transition-all duration-500', className)}>
 			<div className='relative aspect-[16/10] rounded-lg overflow-hidden bg-surface'>
-				{url && <Image src={url} alt={project.title} fill sizes='(max-width: 768px) 100vw, 640px' priority={priority} className='object-cover object-top' />}
+				{url && <Image src={url} alt={project.title} fill sizes='(max-width: 768px) 100vw, 640px' priority={priority} className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none' />}
 			</div>
 		</div>
 	);
@@ -88,7 +89,7 @@ function ReelPanel({ project, index, active, onInView }: { project: Project; ind
 		<div ref={ref} id={`reel-d-${project._id}`} className='min-h-[48vh] flex flex-col justify-center py-8'>
 			<Link
 				href={`/projects/${project.slug.current}`}
-				className={cn('group block space-y-4 transition-opacity duration-300', active ? 'opacity-100' : 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
+				className={cn('group block space-y-4 transition-all duration-500 motion-reduce:transform-none', active ? 'opacity-100 translate-x-0' : 'opacity-50 translate-x-3 hover:opacity-100 hover:translate-x-0 focus-visible:opacity-100 focus-visible:translate-x-0')}
 			>
 				<p className='text-sm text-white/85'>{meta(project)}</p>
 				<h3 className='text-3xl lg:text-4xl font-semibold tracking-tight'>{project.title}</h3>
@@ -112,30 +113,37 @@ export function FeaturedProjectsClient({ projects }: { projects: Project[] }) {
 			<div className='section-grid'>
 				<p className='section-name'>Selected Work</p>
 				<div>
-					<h2 id='featured-title' className='section-title'>
+					<Reveal><h2 id='featured-title' className='section-title'>
 						Featured Projects
 					</h2>
-					<p className='mt-4 font-serif text-lg text-white/90 max-w-[52ch]'>A few recent builds — case studies with problem, solution, and results.</p>
+					<p className='mt-4 font-serif text-lg text-white/90 max-w-[52ch]'>A few recent builds — case studies with problem, solution, and results.</p></Reveal>
 				</div>
 			</div>
 
 			<div className='md:hidden mt-12 space-y-14'>
 				{list.map((project, i) => (
-					<MobileCard key={project._id} project={project} index={i} />
+					<Reveal key={project._id}><MobileCard project={project} index={i} /></Reveal>
 				))}
 			</div>
 
 			<div className='hidden md:block mt-14'>
 				<div className='grid grid-cols-[1.5fr_1fr] gap-10 lg:gap-14'>
-					<div className='sticky top-24 self-start h-[calc(100vh-8rem)] flex items-center' aria-hidden>
-						<div className='relative w-full'>
+					<div className='sticky top-24 self-start h-[calc(100vh-8rem)] flex flex-col justify-center'>
+						<div className='relative w-full' aria-hidden>
 							{list.map((project, i) => (
 								<Frame
 									key={project._id}
 									project={project}
 									priority={i === 0}
-									className={cn('transition-opacity duration-500 motion-reduce:transition-none', i === 0 ? 'relative' : 'absolute inset-x-0 top-0', i === activeIndex ? 'opacity-100' : 'opacity-0')}
+									className={cn('transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none', i === 0 ? 'relative' : 'absolute inset-x-0 top-0', i === activeIndex ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-[0.97] translate-y-4 pointer-events-none')}
 								/>
+							))}
+						</div>
+						<div className='mt-6 flex gap-2' aria-label='Featured projects'>
+							{list.map((project, i) => (
+								<button key={project._id} type='button' aria-label={`Show ${project.title}`} aria-current={i === activeIndex || undefined}
+									onClick={() => document.getElementById(`reel-d-${project._id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+									className={cn('h-2 min-h-0 rounded-full transition-all duration-500', i === activeIndex ? 'w-10 bg-white' : 'w-2 bg-white/35 hover:bg-white/70')} />
 							))}
 						</div>
 					</div>

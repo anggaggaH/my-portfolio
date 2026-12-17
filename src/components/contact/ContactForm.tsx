@@ -85,7 +85,7 @@ function ContactFormFields() {
 			<button
 				type='submit'
 				disabled={isSubmitting}
-				className='w-full min-h-11 bg-cobalt hover:bg-cobalt-deep disabled:opacity-60 text-white px-5 rounded-md transition-colors font-semibold text-sm'
+				className='w-full min-h-11 bg-cobalt hover:bg-cobalt-deep disabled:opacity-60 text-white px-5 rounded-md transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] font-semibold text-sm'
 			>
 				{isSubmitting ? 'Sending…' : 'Send Message'}
 			</button>

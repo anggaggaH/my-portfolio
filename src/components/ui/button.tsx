@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
 
 const baseClass = (variant: Variant, className?: string) =>
 	cn(
-		'inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-md text-sm font-semibold transition-colors',
+		'inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-md text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none',
 		variants[variant],
 		className
 	);

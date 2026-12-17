@@ -115,14 +115,14 @@ export default function ProjectDetailClientPage({ project }: { project: Project 
 											type='button'
 											onClick={() => setLightboxIndex(idx)}
 											aria-label={`Open gallery image ${idx + 1} for ${project.title}`}
-											className='overflow-hidden rounded-lg ring-1 ring-line hover:ring-2 hover:ring-cobalt transition-shadow cursor-zoom-in bg-surface'
+											className='overflow-hidden rounded-lg ring-1 ring-line hover:ring-2 hover:ring-cobalt transition-all duration-300 hover:-translate-y-1 cursor-zoom-in bg-surface'
 										>
 											<Image
 												src={img.asset.url}
 												alt={`${project.title} screenshot ${idx + 1}`}
 												width={500}
 												height={300}
-												className='object-cover w-full h-auto'
+												className='object-cover w-full h-auto transition-transform duration-700 ease-out hover:scale-[1.03] motion-reduce:transform-none'
 											/>
 										</button>
 									))}

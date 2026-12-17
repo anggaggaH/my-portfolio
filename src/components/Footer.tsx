@@ -17,10 +17,10 @@ export function Footer() {
 					</p>
 				</div>
 				<div className='flex items-center gap-1'>
-					<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' className='text-slate hover:text-cobalt min-h-11 min-w-11 grid place-items-center'>
+					<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' className='text-slate hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center'>
 						<FaGithub size={22} />
 					</a>
-					<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='LinkedIn' className='text-slate hover:text-cobalt min-h-11 min-w-11 grid place-items-center'>
+					<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='LinkedIn' className='text-slate hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center'>
 						<FaLinkedin size={22} />
 					</a>
 				</div>
