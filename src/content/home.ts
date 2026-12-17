@@ -23,6 +23,9 @@ export const aboutContent = {
 	focusAreas: ['Fullstack products', 'Automation', 'Next.js', 'Design systems', 'Payments & data'],
 	email: 'anggah.net@gmail.com',
 	phone: '+6285795281435',
+	whatsapp:
+		'https://wa.me/6285795281435?text=' +
+		encodeURIComponent("Hi Angga, I saw your portfolio and I'd like to discuss a project."),
 	linkedin: 'https://linkedin.com/in/angga-hermawan/',
 	github: 'https://github.com/anggaggaH',
 };

@@ -77,6 +77,15 @@ export function ScrollProgress() {
 
 /** Infinite keyword marquee; pauses on hover, static under reduced motion (CSS). */
 export function Marquee({ items, className }: { items: string[]; className?: string }) {
+	const ref = useRef<HTMLDivElement>(null);
+	const [paused, setPaused] = useState(false);
+	useEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+		const io = new IntersectionObserver(([e]) => setPaused(!e.isIntersecting), { rootMargin: '80px' });
+		io.observe(el);
+		return () => io.disconnect();
+	}, []);
 	const row = (hidden: boolean) => (
 		<ul aria-hidden={hidden || undefined} className='flex shrink-0 items-center gap-8 pr-8'>
 			{items.map((item) => (
@@ -88,7 +97,7 @@ export function Marquee({ items, className }: { items: string[]; className?: str
 		</ul>
 	);
 	return (
-		<div className={cn('marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]', className)}>
+		<div ref={ref} className={cn('marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]', paused && 'is-paused', className)}>
 			<div className='marquee-track flex w-max'>
 				{row(false)}
 				{row(true)}

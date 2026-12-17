@@ -41,15 +41,38 @@ export const metadata: Metadata = {
 		siteName: 'Angga Hermawan',
 		title: 'Angga Hermawan — Fullstack Developer & Product Builder',
 		description,
-		images: [{ url: '/images/profile-hd.webp', alt: 'Angga Hermawan' }],
 	},
 	twitter: {
 		card: 'summary_large_image',
 		title: 'Angga Hermawan — Fullstack Developer & Product Builder',
 		description,
-		images: ['/images/profile-hd.webp'],
 	},
 	robots: { index: true, follow: true },
+};
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'Person',
+			'@id': 'https://anggahermawan.com/#person',
+			name: 'Angga Hermawan',
+			url: 'https://anggahermawan.com',
+			jobTitle: 'Fullstack Developer & Product Builder',
+			description,
+			address: { '@type': 'PostalAddress', addressLocality: 'Jakarta', addressCountry: 'ID' },
+			knowsAbout: ['React', 'Next.js', 'TypeScript', 'Automation', 'Digital Products'],
+			sameAs: ['https://github.com/anggaggaH', 'https://linkedin.com/in/angga-hermawan/'],
+		},
+		{
+			'@type': 'WebSite',
+			'@id': 'https://anggahermawan.com/#website',
+			url: 'https://anggahermawan.com',
+			name: 'Angga Hermawan',
+			description,
+			author: { '@id': 'https://anggahermawan.com/#person' },
+		},
+	],
 };
 
 export default function RootLayout({
@@ -66,6 +89,7 @@ export default function RootLayout({
 				>
 					Skip to content
 				</a>
+				<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 				<Analytics />
 				<RouteChangeTracker />
 				<ClientLayout>{children}</ClientLayout>

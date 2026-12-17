@@ -1,4 +1,4 @@
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { aboutContent } from '@/content/home';
 
 export function Footer() {
@@ -22,6 +22,9 @@ export function Footer() {
 					</a>
 					<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='LinkedIn' className='text-slate hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center'>
 						<FaLinkedin size={22} />
+					</a>
+					<a href={aboutContent.whatsapp} target='_blank' rel='noopener noreferrer' aria-label='WhatsApp' className='text-slate hover:text-cobalt transition-all duration-200 hover:-translate-y-1 hover:scale-110 active:scale-95 min-h-11 min-w-11 grid place-items-center'>
+						<FaWhatsapp size={22} />
 					</a>
 				</div>
 			</div>

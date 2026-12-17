@@ -120,6 +120,15 @@ export function HomeHero({ projects = [] }: { projects?: Project[] }) {
 	const withImages = projects.filter((p) => p.mainImage?.asset?.url);
 	const reducedMotion = usePrefersReducedMotion();
 	const [phrase, setPhrase] = useState(0);
+	const sectionRef = useRef<HTMLElement>(null);
+	const [auroraPaused, setAuroraPaused] = useState(false);
+	useEffect(() => {
+		const el = sectionRef.current;
+		if (!el) return;
+		const io = new IntersectionObserver(([e]) => setAuroraPaused(!e.isIntersecting), { rootMargin: '80px' });
+		io.observe(el);
+		return () => io.disconnect();
+	}, []);
 	useEffect(() => {
 		if (reducedMotion) return;
 		const id = setInterval(() => setPhrase((i) => (i + 1) % heroContent.rotatingPhrases.length), 3000);
@@ -127,7 +136,7 @@ export function HomeHero({ projects = [] }: { projects?: Project[] }) {
 	}, [reducedMotion]);
 
 	return (
-		<section className='relative min-h-[88svh] flex items-center pt-24 pb-14 md:pb-20 overflow-x-clip'>
+		<section ref={sectionRef} className={`relative min-h-[88svh] flex items-center pt-24 pb-14 md:pb-20 overflow-x-clip ${auroraPaused ? 'is-paused' : ''}`}>
 			<div aria-hidden className='hero-grid absolute inset-0' />
 			<div aria-hidden className='aurora-blob absolute -top-32 right-[-10%] h-96 w-96 rounded-full bg-cobalt/20 blur-3xl' />
 			<div aria-hidden className='aurora-blob absolute bottom-[-20%] left-[-8%] h-80 w-80 rounded-full bg-ok/15 blur-3xl [animation-delay:-7s]' />
