@@ -46,9 +46,6 @@ export function GetInTouchSection() {
 								<a href={aboutContent.linkedin} target='_blank' rel='noopener noreferrer' aria-label='LinkedIn' className={iconLink}>
 									<FaLinkedin size={24} />
 								</a>
-								<a href={aboutContent.whatsapp} target='_blank' rel='noopener noreferrer' aria-label='WhatsApp' className={iconLink}>
-									<FaWhatsapp size={24} />
-								</a>
 							</div>
 						</div>
 					</div></Reveal>
