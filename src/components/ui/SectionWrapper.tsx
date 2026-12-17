@@ -1,47 +1,13 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
-import { twMerge } from 'tailwind-merge';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { duration, easeOut, sectionEnterVariants } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 type SectionWrapperProps = {
 	children: ReactNode;
 	className?: string;
-	background?: 'white' | 'gray' | 'gradient';
-	isLast?: boolean;
-	showDivider?: boolean;
+	background?: 'mist' | 'ink';
 };
 
-export function SectionWrapper({
-	children,
-	className = '',
-	background = 'white',
-	isLast = false,
-	showDivider = true,
-}: SectionWrapperProps) {
-	const reducedMotion = usePrefersReducedMotion();
-
-	const bgClass = {
-		white: 'bg-white',
-		gray: 'bg-gray-50',
-		gradient: 'bg-gradient-to-br from-blue-50/80 via-white to-white',
-	}[background];
-
-	return (
-		<>
-			<motion.section
-				initial={reducedMotion ? false : 'hidden'}
-				whileInView={reducedMotion ? undefined : 'visible'}
-				viewport={{ once: true, amount: 0.08 }}
-				variants={reducedMotion ? undefined : sectionEnterVariants}
-				transition={{ duration: duration.default, ease: easeOut }}
-				className={twMerge('py-14 md:py-20 px-4 md:px-8', bgClass, className)}
-			>
-				{children}
-			</motion.section>
-			{showDivider && !isLast && <div className='w-full border-t border-gray-100' />}
-		</>
-	);
+/** Static band. The dark `ink` band is reserved for the featured work reel. */
+export function SectionWrapper({ children, className, background = 'mist' }: SectionWrapperProps) {
+	return <div className={cn(background === 'ink' ? 'bg-ink text-white on-ink' : 'bg-mist', className)}>{children}</div>;
 }

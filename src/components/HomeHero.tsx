@@ -1,170 +1,167 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
-import { scroller } from 'react-scroll';
+import Link from 'next/link';
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ClipReveal, ClipRevealWords } from '@/components/ui/ClipReveal';
-import { Magnetic } from '@/components/ui/Magnetic';
+import { ClipRevealWords } from '@/components/ui/ClipReveal';
 import { heroContent } from '@/content/home';
-import { clipTransition, duration, easeOut } from '@/lib/motion';
+import { easeOut } from '@/lib/motion';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import type { Project } from '@/types/project';
 
-export function HomeHero() {
-	const reducedMotion = usePrefersReducedMotion();
-	const [phraseIndex, setPhraseIndex] = useState(0);
+/**
+ * Four project windows fanned diagonally. Back windows show only their top strip + title,
+ * so the stack reads as "work" at a glance. Pointer movement shifts the layers at different
+ * depths; hovering (or focusing) a window brings it to the front. Each one links to its case study.
+ * Slot values are percentages of a 5:4 container; windows are 62% wide at 16:10.
+ */
+const SLOTS = [
+	{ left: 0, top: 51.6, depth: 16 },
+	{ left: 12.7, top: 34.4, depth: 11 },
+	{ left: 25.3, top: 17.2, depth: 7 },
+	{ left: 38, top: 0, depth: 4 },
+];
 
-	useEffect(() => {
-		if (reducedMotion) return;
+function StackWindow({
+	project,
+	index,
+	mx,
+	my,
+	active,
+	setActive,
+	reducedMotion,
+}: {
+	project: Project;
+	index: number;
+	mx: MotionValue<number>;
+	my: MotionValue<number>;
+	active: number | null;
+	setActive: (i: number | null) => void;
+	reducedMotion: boolean;
+}) {
+	const slot = SLOTS[index];
+	const x = useTransform(mx, [-0.5, 0.5], [slot.depth, -slot.depth]);
+	const y = useTransform(my, [-0.5, 0.5], [slot.depth * 0.7, -slot.depth * 0.7]);
+	const url = project.mainImage?.asset?.url;
+	const isActive = active === index;
 
-		const interval = setInterval(() => {
-			setPhraseIndex((prev) => (prev + 1) % heroContent.rotatingPhrases.length);
-		}, 3200);
-
-		return () => clearInterval(interval);
-	}, [reducedMotion]);
-
-	const scrollToAbout = () => {
-		scroller.scrollTo('about-section', {
-			duration: 500,
-			smooth: 'easeInOutQuart',
-			offset: -80,
-		});
+	// Continue into the reel on the same page; plain navigation if the reel isn't visible or the click opens a new tab.
+	const goToReel = (e: React.MouseEvent) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+		const target = [`reel-d-${project._id}`, `reel-m-${project._id}`].map((id) => document.getElementById(id)).find((el) => el && el.offsetParent !== null);
+		if (!target) return;
+		e.preventDefault();
+		target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
 	};
 
 	return (
-		<section className='relative min-h-[100svh] flex flex-col justify-center px-4 md:px-8 pt-24 pb-20 overflow-hidden bg-grain'>
-			<div className='section-container w-full'>
-				<div className='grid md:grid-cols-[1.2fr_0.8fr] gap-12 md:gap-16 items-center'>
-					{/* Copy — primary */}
-					<div className='order-2 md:order-1 text-center md:text-left'>
-						<ClipReveal as='p' delay={0} className='text-xs md:text-sm uppercase tracking-[0.22em] text-gray-400 mb-5'>
-							{heroContent.eyebrow}
-						</ClipReveal>
+		<motion.div
+			className='absolute w-[62%]'
+			style={{ left: `${slot.left}%`, top: `${slot.top}%`, zIndex: isActive ? 20 : 10 - index, x: reducedMotion ? 0 : x, y: reducedMotion ? 0 : y }}
+		>
+			<motion.div
+				initial={reducedMotion ? false : { opacity: 0, y: 56 }}
+				animate={{ opacity: 1, y: 0, transition: { delay: reducedMotion ? 0 : 0.55 + (3 - index) * 0.12, duration: 0.7, ease: easeOut } }}
+				whileHover={reducedMotion ? undefined : { scale: 1.04, y: -6, transition: { duration: 0.25 } }}
+				onHoverStart={() => setActive(index)}
+				onHoverEnd={() => setActive(null)}
+			>
+				<Link
+					href={`/projects/${project.slug.current}`}
+					onClick={goToReel}
+					onFocus={() => setActive(index)}
+					onBlur={() => setActive(null)}
+					className='relative block aspect-[16/10] overflow-hidden rounded-xl bg-surface ring-1 ring-line shadow-[0_24px_48px_-24px_rgba(20,33,61,0.55)]'
+				>
+					{url && <Image src={url} alt='' fill priority={index < 2} sizes='(max-width: 1024px) 60vw, 520px' className='object-cover object-top' />}
+					<span className='absolute left-3 top-3 max-w-[85%] truncate rounded bg-ink px-2.5 py-1 text-xs font-medium text-white'>{project.title}</span>
+					<span className='sr-only'>: featured project</span>
+				</Link>
+			</motion.div>
+		</motion.div>
+	);
+}
 
-						<h1 className='text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-[0.95]'>
-							<ClipRevealWords text={heroContent.firstName} delay={0.08} as='span' className='block' />
-							<ClipRevealWords
-								text={heroContent.lastName}
-								delay={0.2}
-								as='span'
-								className='block'
-								wordClassName='text-blue-600'
-							/>
+function ProjectStack({ projects }: { projects: Project[] }) {
+	const reducedMotion = usePrefersReducedMotion();
+	const ref = useRef<HTMLDivElement>(null);
+	const [active, setActive] = useState<number | null>(null);
+	const rawX = useMotionValue(0);
+	const rawY = useMotionValue(0);
+	const mx = useSpring(rawX, { stiffness: 110, damping: 20 });
+	const my = useSpring(rawY, { stiffness: 110, damping: 20 });
+
+	const onMove = (e: React.PointerEvent) => {
+		if (reducedMotion || e.pointerType === 'touch' || !ref.current) return;
+		const r = ref.current.getBoundingClientRect();
+		rawX.set((e.clientX - r.left) / r.width - 0.5);
+		rawY.set((e.clientY - r.top) / r.height - 0.5);
+	};
+	const onLeave = () => {
+		rawX.set(0);
+		rawY.set(0);
+	};
+
+	return (
+		<div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className='relative w-full aspect-[5/4]'>
+			{projects.slice(0, 4).map((project, i) => (
+				<StackWindow key={project._id} project={project} index={i} mx={mx} my={my} active={active} setActive={setActive} reducedMotion={reducedMotion} />
+			))}
+		</div>
+	);
+}
+
+export function HomeHero({ projects = [] }: { projects?: Project[] }) {
+	const withImages = projects.filter((p) => p.mainImage?.asset?.url);
+
+	return (
+		<section className='relative min-h-[88svh] flex items-center pt-24 pb-14 md:pb-20 overflow-x-clip'>
+			<div className='w-full max-w-6xl mx-auto px-5 md:px-8'>
+				<div className='grid lg:grid-cols-12 gap-14 lg:gap-8 items-center'>
+					<div className='lg:col-span-5'>
+						{/* Sized to its column: 8 letters of the last name must never outgrow it. */}
+						<h1 className='text-[clamp(3.5rem,15vw,7rem)] lg:text-[min(6rem,7.6vw)] font-extrabold tracking-tighter leading-[0.9]'>
+							<ClipRevealWords text={heroContent.firstName} delay={0.05} as='span' className='block' wordClassName='pb-[0.08em]' />
+							<ClipRevealWords text={heroContent.lastName} delay={0.15} as='span' className='block' wordClassName='pb-[0.08em]' />
 						</h1>
 
-						<ClipReveal as='p' delay={0.38} className='mt-6 text-lg md:text-xl text-gray-600 max-w-lg mx-auto md:mx-0 leading-relaxed'>
-							{heroContent.tagline}
-						</ClipReveal>
+						<p className='mt-8 font-serif text-xl md:text-2xl text-slate max-w-md leading-snug'>{heroContent.tagline}</p>
 
-						<motion.div
-							initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ ...clipTransition(0.5), duration: duration.default }}
-							className='mt-4 h-7 flex items-center justify-center md:justify-start gap-1.5 text-sm text-gray-500'
-						>
-							<span className='text-blue-600 font-medium'>→</span>
-							<div className='overflow-hidden h-7 relative min-w-[200px]'>
-								<AnimatePresence mode='wait'>
-									<motion.span
-										key={phraseIndex}
-										initial={reducedMotion ? false : { opacity: 0, y: '100%' }}
-										animate={{ opacity: 1, y: 0 }}
-										exit={reducedMotion ? undefined : { opacity: 0, y: '-100%' }}
-										transition={{ duration: 0.35, ease: easeOut }}
-										className='italic absolute inset-0 flex items-center'
-									>
-										{heroContent.rotatingPhrases[phraseIndex]}
-									</motion.span>
-								</AnimatePresence>
-							</div>
-						</motion.div>
+						<div className='mt-8 flex flex-wrap gap-3'>
+							<Button href='/projects'>View Projects</Button>
+							<Button href='/#get-in-touch' variant='outline'>
+								Get In Touch
+							</Button>
+						</div>
 
-						<motion.div
-							initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ ...clipTransition(0.62), duration: duration.default }}
-							className='mt-9 flex flex-wrap justify-center md:justify-start gap-3'
-						>
-							<Magnetic>
-								<Button href='/projects'>View Projects</Button>
-							</Magnetic>
-							<Magnetic>
-								<Button href='/#get-in-touch' variant='outline'>
-									Get In Touch
-								</Button>
-							</Magnetic>
-						</motion.div>
-
-						<motion.div
-							initial={reducedMotion ? false : { opacity: 0 }}
-							animate={{ opacity: 1 }}
-							transition={{ delay: 0.75, duration: 0.4 }}
-							className='mt-6 flex flex-wrap justify-center md:justify-start gap-2'
-						>
-							{heroContent.stack.map((tech) => (
-								<span key={tech} className='text-xs font-medium text-gray-500 bg-white/60 border border-gray-200/80 px-2.5 py-1 rounded-md'>
-									{tech}
-								</span>
-							))}
-						</motion.div>
-					</div>
-
-					{/* Photo — secondary */}
-					<motion.div
-						initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ ...clipTransition(0.7), duration: duration.slow }}
-						className='order-1 md:order-2 flex justify-center md:justify-end'
-					>
-						<div className='relative w-full max-w-[240px] md:max-w-[300px] md:translate-x-4'>
-							<div className='relative aspect-[4/5] rounded-2xl overflow-hidden border border-gray-200/80 shadow-md bg-gray-100'>
+						<div className='mt-10 flex items-center gap-3'>
+							<span className='relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface ring-1 ring-line'>
 								<Image
 									src={heroContent.profileImage}
 									alt={`${heroContent.firstName} ${heroContent.lastName}`}
 									fill
-									priority
-									sizes='(max-width: 768px) 60vw, 300px'
-									className='object-cover'
+									sizes='48px'
+									className='object-cover scale-[2.2] [transform-origin:68%_20%]'
 								/>
-							</div>
-							<div className='absolute -bottom-3 -left-3 md:-left-5 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm'>
-								<div className='flex items-center gap-2'>
-									<span className='relative flex h-2 w-2'>
-										{!reducedMotion && (
-											<span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75' />
-										)}
-										<span className='relative inline-flex rounded-full h-2 w-2 bg-green-500' />
-									</span>
-									<div>
-										<p className='text-[10px] uppercase tracking-wider text-gray-400'>Currently</p>
-										<p className='text-sm font-semibold text-gray-900'>Open to opportunities</p>
-									</div>
-								</div>
+							</span>
+							<p className='flex items-center gap-2 text-sm text-slate'>
+								<span className='h-2 w-2 rounded-full bg-ok' aria-hidden />
+								Open to opportunities
+							</p>
+						</div>
+					</div>
+
+					{withImages.length > 0 && (
+						<div className='lg:col-span-7'>
+							<div className='lg:w-[calc(100%_+_max(2rem,(100vw_-_72rem)/2))]'>
+								<ProjectStack projects={withImages} />
 							</div>
 						</div>
-					</motion.div>
+					)}
 				</div>
 			</div>
-
-			<motion.button
-				type='button'
-				onClick={scrollToAbout}
-				aria-label='Scroll to about section'
-				initial={reducedMotion ? false : { opacity: 0 }}
-				animate={{ opacity: 1 }}
-				transition={{ delay: 1, duration: 0.5 }}
-				className='absolute bottom-6 left-1/2 -translate-x-1/2 text-gray-400 hover:text-gray-600 transition-colors'
-			>
-				<motion.span
-					animate={reducedMotion ? undefined : { y: [0, 6, 0] }}
-					transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-				>
-					<ChevronDown size={28} />
-				</motion.span>
-			</motion.button>
 		</section>
 	);
 }

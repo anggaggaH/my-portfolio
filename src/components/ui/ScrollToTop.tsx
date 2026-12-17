@@ -27,7 +27,7 @@ export function ScrollToTop() {
 			<div className='fixed z-30 bottom-6 right-6'>
 				<button
 					onClick={scrollToTop}
-					className='bg-black text-white px-4 py-2 rounded-full shadow-lg hover:bg-gray-800 transition'
+					className='bg-ink text-white min-h-11 px-4 rounded-md shadow-lg hover:bg-cobalt transition-colors text-sm font-semibold'
 					aria-label='Back to top'
 				>
 					↑ Top

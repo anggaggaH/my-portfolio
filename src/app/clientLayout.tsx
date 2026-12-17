@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion'
 import { ReactQueryClientProvider } from '@/providers/ReactQueryProvider'
 import { usePathname } from 'next/navigation'
 import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
 import { useEffect } from 'react'
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 			<ReactQueryClientProvider key={pathname}>
 				<Header />
 				{children}
+				<Footer />
 			</ReactQueryClientProvider>
 		</AnimatePresence>
 	)

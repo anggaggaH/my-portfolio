@@ -44,7 +44,7 @@ function ContactFormFields() {
 	return (
 		<form ref={formRef} onSubmit={sendEmail} className='flex flex-col gap-6'>
 			<div>
-				<label className='block mb-2 text-sm font-medium text-gray-800' htmlFor='name'>
+				<label className='block mb-2 text-sm font-medium text-ink' htmlFor='name'>
 					Name
 				</label>
 				<input
@@ -52,12 +52,12 @@ function ContactFormFields() {
 					name='name'
 					type='text'
 					required
-					className='w-full border border-gray-200 bg-white p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30'
+					className='w-full border border-edge bg-white px-3 py-3 text-base rounded-md'
 				/>
 			</div>
 
 			<div>
-				<label className='block mb-2 text-sm font-medium text-gray-800' htmlFor='email'>
+				<label className='block mb-2 text-sm font-medium text-ink' htmlFor='email'>
 					Email
 				</label>
 				<input
@@ -65,12 +65,12 @@ function ContactFormFields() {
 					name='email'
 					type='email'
 					required
-					className='w-full border border-gray-200 bg-white p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30'
+					className='w-full border border-edge bg-white px-3 py-3 text-base rounded-md'
 				/>
 			</div>
 
 			<div>
-				<label className='block mb-2 text-sm font-medium text-gray-800' htmlFor='message'>
+				<label className='block mb-2 text-sm font-medium text-ink' htmlFor='message'>
 					Message
 				</label>
 				<textarea
@@ -78,27 +78,27 @@ function ContactFormFields() {
 					name='message'
 					rows={5}
 					required
-					className='w-full border border-gray-200 bg-white p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-y'
+					className='w-full border border-edge bg-white px-3 py-3 text-base rounded-md resize-y'
 				/>
 			</div>
 
 			<button
 				type='submit'
 				disabled={isSubmitting}
-				className='w-full bg-black hover:bg-gray-800 disabled:opacity-60 text-white py-3 rounded-lg transition font-semibold text-sm'
+				className='w-full min-h-11 bg-cobalt hover:bg-cobalt-deep disabled:opacity-60 text-white px-5 rounded-md transition-colors font-semibold text-sm'
 			>
 				{isSubmitting ? 'Sending…' : 'Send Message'}
 			</button>
 
-			{isSent && <p className='text-green-600 text-center text-sm'>Message sent successfully!</p>}
-			{error && <p className='text-red-600 text-center text-sm'>Failed to send message. Try again.</p>}
+			{isSent && <p role='status' className='text-ok text-sm font-medium'>Message sent successfully!</p>}
+			{error && <p role='alert' className='text-red-700 text-sm font-medium'>Failed to send message. Try again.</p>}
 		</form>
 	);
 }
 
 export function ContactForm() {
 	if (!siteKey) {
-		return <p className='text-sm text-gray-500 text-center'>Contact form is temporarily unavailable.</p>;
+		return <p className='text-sm text-slate'>Contact form is temporarily unavailable.</p>;
 	}
 
 	return (

@@ -3,18 +3,25 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
+type Variant = 'primary' | 'outline' | 'inverse';
+
 type ButtonProps = {
 	children: React.ReactNode;
 	href: string;
-	variant?: 'primary' | 'outline';
+	variant?: Variant;
 	className?: string;
 };
 
-const baseClass = (variant: 'primary' | 'outline', className?: string) =>
+const variants: Record<Variant, string> = {
+	primary: 'bg-cobalt text-white hover:bg-cobalt-deep',
+	outline: 'border border-edge text-ink hover:bg-surface',
+	inverse: 'border border-white/40 text-white hover:bg-white hover:text-ink',
+};
+
+const baseClass = (variant: Variant, className?: string) =>
 	cn(
-		'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold transition',
-		variant === 'primary' && 'bg-black text-white hover:bg-gray-800',
-		variant === 'outline' && 'border border-gray-300 text-gray-700 hover:bg-gray-100',
+		'inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-md text-sm font-semibold transition-colors',
+		variants[variant],
 		className
 	);
 

@@ -1,4 +1,3 @@
-// app/home/HomeWrapper.tsx
 import { HomeHero } from '@/components/HomeHero';
 import { SkillsSection } from '@/components/SkillsSection';
 import { AboutSection } from '@/components/AboutSection';
@@ -8,28 +7,29 @@ import { GetInTouchSection } from '@/components/GetInTouchSection';
 // import { CertificatesSection } from '@/components/CertificatesSection';
 import { SectionWrapper } from '@/components/ui/SectionWrapper';
 import ScrollManager from './ui/ScrollManager';
+import { getProjects } from '@/hooks/sanity/projectQueries';
 
 export default async function HomeWrapper() {
+	// One fetch feeds both the hero stack and the featured reel.
+	const projects = await getProjects({ favoriteOnly: true, limit: 4, sort: 'desc' });
+
 	return (
 		<main className='relative flex flex-col'>
 			<ScrollManager />
-			<HomeHero />
-			<SectionWrapper background='white' showDivider={false}>
+			<HomeHero projects={projects} />
+			<SectionWrapper background='ink'>
+				<FeaturedProjects projects={projects} />
+			</SectionWrapper>
+			<SectionWrapper>
 				<AboutSection />
 			</SectionWrapper>
-			<SectionWrapper background='gray' showDivider={false}>
-				<FeaturedProjects />
-			</SectionWrapper>
-			<SectionWrapper background='white' showDivider={false}>
+			<SectionWrapper>
 				<SkillsSection />
 			</SectionWrapper>
-			<SectionWrapper background='gray' showDivider={false}>
+			<SectionWrapper>
 				<CareerTimeline />
 			</SectionWrapper>
-			{/* <SectionWrapper background='white'>
-					<CertificatesSection />
-				</SectionWrapper> */}
-			<SectionWrapper background='gradient' isLast showDivider={false}>
+			<SectionWrapper>
 				<GetInTouchSection />
 			</SectionWrapper>
 		</main>

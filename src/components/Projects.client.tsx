@@ -4,23 +4,21 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion, useMotionValue, useSpring, type MotionValue } from 'framer-motion';
-import { ArrowUpRight, Globe2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 import { Project } from '@/types/project';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Button } from '@/components/ui/button';
 import { projectsPageContent } from '@/content/home';
-import { fadeUpVariants } from '@/lib/motion';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
-const PREVIEW_W = 256;
-const PREVIEW_H = 160;
+const PREVIEW_W = 288;
+const PREVIEW_H = 180;
 const PREVIEW_OFFSET = 24;
 const PREVIEW_PAD = 16;
 
 function projectYear(date?: string) {
-	if (!date) return null;
-	return date.slice(0, 4);
+	return date ? date.slice(0, 4) : null;
 }
 
 function excerpt(project: Project, max = 140) {
@@ -32,172 +30,103 @@ function excerpt(project: Project, max = 140) {
 function TechTags({ tech, limit = 3 }: { tech?: string[]; limit?: number }) {
 	if (!tech?.length) return null;
 	return (
-		<div className='flex flex-wrap gap-1.5'>
+		<ul className='flex flex-wrap gap-2'>
 			{tech.slice(0, limit).map((item) => (
-				<span key={item} className='text-xs text-gray-600 bg-gray-100/80 px-2 py-0.5 rounded-md'>
+				<li key={item} className='text-xs text-slate border border-line rounded px-2 py-1'>
 					{item}
-				</span>
+				</li>
 			))}
-		</div>
+		</ul>
 	);
 }
 
 function PageHeader({ count }: { count: number }) {
 	return (
-		<header className='mb-10 md:mb-14'>
-			<p className='text-xs uppercase tracking-[0.2em] text-gray-400 mb-2'>{projectsPageContent.eyebrow}</p>
-			<div className='flex flex-col md:flex-row md:items-end md:justify-between gap-4'>
-				<h1 className='text-3xl md:text-4xl font-bold tracking-tight text-gray-900'>{projectsPageContent.headline}</h1>
+		<header className='mb-12 md:mb-16'>
+			<h1 className='text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95]'>{projectsPageContent.headline}</h1>
+			<p className='mt-6 font-serif text-xl text-slate max-w-[44ch]'>
+				{projectsPageContent.support}
 				{count > 0 && (
-					<p className='text-sm text-gray-500 max-w-sm md:text-right'>
-						{projectsPageContent.support}
-						<span className='block mt-1 text-gray-400'>
-							{count} {count === 1 ? 'case study' : 'case studies'}
-						</span>
-					</p>
+					<span className='block mt-1 text-base'>
+						{count} {count === 1 ? 'case study' : 'case studies'}
+					</span>
 				)}
-			</div>
+			</p>
 		</header>
 	);
 }
 
-function MobileProjectCard({
-	project,
-	index,
-	reducedMotion,
-}: {
-	project: Project;
-	index: number;
-	reducedMotion: boolean;
-}) {
-	const label = String(index + 1).padStart(2, '0');
+function MobileProjectCard({ project }: { project: Project }) {
 	const year = projectYear(project.date);
 	const text = excerpt(project, 160);
+	const meta = [year, project.location].filter(Boolean).join(', ');
 
 	return (
-		<motion.article
-			initial={reducedMotion ? false : 'hidden'}
-			whileInView={reducedMotion ? undefined : 'visible'}
-			viewport={{ once: true, amount: 0.2 }}
-			variants={fadeUpVariants}
-			transition={{ duration: 0.5 }}
-		>
-			<Link
-				href={`/projects/${project.slug.current}`}
-				className='group block overflow-hidden rounded-2xl border border-gray-200/80 bg-white'
-			>
-				<div className='relative aspect-[16/10] bg-gray-100 overflow-hidden'>
+		<article>
+			<Link href={`/projects/${project.slug.current}`} className='group block rounded-xl border border-line bg-surface overflow-hidden'>
+				<div className='relative aspect-[16/10] bg-mist'>
 					{project.mainImage?.asset?.url && (
-						<Image
-							src={project.mainImage.asset.url}
-							alt={project.title}
-							fill
-							sizes='100vw'
-							className='object-cover transition-transform duration-500 group-hover:scale-[1.03]'
-						/>
+						<Image src={project.mainImage.asset.url} alt={project.title} fill sizes='100vw' className='object-cover object-top' />
 					)}
 				</div>
 				<div className='p-5 space-y-3'>
-					<div className='flex flex-wrap items-center gap-2 text-xs text-gray-500'>
-						<span className='font-semibold text-blue-600 tracking-wide'>{label}</span>
-						{year && (
-							<>
-								<span>·</span>
-								<span>{year}</span>
-							</>
-						)}
-						{project.location && (
-							<>
-								<span>·</span>
-								<span className='inline-flex items-center gap-1'>
-									<Globe2 className='w-3.5 h-3.5' />
-									{project.location}
-								</span>
-							</>
-						)}
-					</div>
-					<h2 className='text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors'>{project.title}</h2>
-					{text && <p className='text-sm text-gray-600 leading-relaxed'>{text}</p>}
+					<p className='text-sm text-slate'>{meta}</p>
+					<h2 className='text-xl font-semibold tracking-tight group-hover:text-cobalt transition-colors'>{project.title}</h2>
+					{text && <p className='font-serif text-base text-ink/85 leading-relaxed'>{text}</p>}
 					<TechTags tech={project.technologies} limit={4} />
-					<span className='inline-flex items-center gap-1 text-sm font-medium text-gray-900 pt-1'>
-						View case study{' '}
-						<ArrowUpRight className='w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />
+					<span className='inline-flex items-center gap-1 text-sm font-semibold text-cobalt'>
+						View case study <ArrowUpRight className='w-4 h-4' aria-hidden />
 					</span>
 				</div>
 			</Link>
-		</motion.article>
+		</article>
 	);
 }
 
-function HoverPreview({
-	project,
-	x,
-	y,
-	reducedMotion,
-}: {
-	project: Project;
-	x: MotionValue<number>;
-	y: MotionValue<number>;
-	reducedMotion: boolean;
-}) {
+function HoverPreview({ project, x, y, reducedMotion }: { project: Project; x: MotionValue<number>; y: MotionValue<number>; reducedMotion: boolean }) {
 	const url = project.mainImage?.asset?.url;
 	if (!url) return null;
 
 	return (
 		<motion.div
-			initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-			animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-			exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-			transition={{ duration: reducedMotion ? 0.15 : 0.2 }}
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0 }}
+			transition={{ duration: reducedMotion ? 0.1 : 0.2 }}
 			className='pointer-events-none fixed left-0 top-0 z-50 hidden md:block'
 			style={{ x, y, width: PREVIEW_W }}
 			aria-hidden='true'
 		>
-			<div className='relative overflow-hidden rounded-lg bg-gray-100 shadow-xl ring-1 ring-black/5' style={{ height: PREVIEW_H }}>
-				<Image src={url} alt='' fill sizes='256px' className='object-cover' />
+			<div className='relative overflow-hidden rounded-lg bg-surface shadow-xl ring-1 ring-line' style={{ height: PREVIEW_H }}>
+				<Image src={url} alt='' fill sizes='288px' className='object-cover object-top' />
 			</div>
 		</motion.div>
 	);
 }
 
-function DesktopProjectRow({
-	project,
-	index,
-	onHover,
-}: {
-	project: Project;
-	index: number;
-	onHover: (project: Project | null) => void;
-}) {
-	const label = String(index + 1).padStart(2, '0');
-	const year = projectYear(project.date);
-	const text = excerpt(project, 90);
+function DesktopProjectRow({ project, year, onHover }: { project: Project; year: string | null; onHover: (project: Project | null) => void }) {
+	const text = excerpt(project, 110);
 
 	return (
-		<li>
+		<li className='grid grid-cols-[6rem_1fr] gap-8'>
+			{/* Year shows once per group: it encodes the date order instead of numbering rows. */}
+			<p className='text-sm text-slate tabular-nums pt-7'>{year}</p>
 			<Link
 				href={`/projects/${project.slug.current}`}
 				onMouseEnter={() => onHover(project)}
 				onMouseLeave={() => onHover(null)}
-				className='group grid grid-cols-[auto_1fr_auto] items-start gap-4 md:gap-6 border-b border-gray-200 py-5 md:py-6 rounded-sm outline-none transition-colors hover:border-gray-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2'
+				onFocus={() => onHover(project)}
+				onBlur={() => onHover(null)}
+				className='group grid grid-cols-[1fr_auto] items-start gap-6 border-t border-line py-6 transition-colors hover:border-ink'
 			>
-				<span className='text-gray-400 text-sm md:text-base font-medium tabular-nums pt-1'>{label}</span>
 				<div className='min-w-0 space-y-2'>
-					<h2 className='text-xl md:text-2xl font-medium text-gray-900 transition-colors group-hover:text-blue-600'>
-						{project.title}
-					</h2>
-					{text && <p className='text-sm text-gray-500 leading-relaxed line-clamp-1'>{text}</p>}
+					<h2 className='text-2xl font-semibold tracking-tight group-hover:text-cobalt transition-colors'>{project.title}</h2>
+					{text && <p className='font-serif text-base text-slate leading-relaxed line-clamp-1'>{text}</p>}
 					<TechTags tech={project.technologies} />
 				</div>
-				<div className='flex flex-col items-end gap-1 text-sm text-gray-500 shrink-0 pt-1'>
-					{year && <span className='tabular-nums'>{year}</span>}
-					{project.location && (
-						<span className='inline-flex items-center gap-1'>
-							<Globe2 className='w-3.5 h-3.5' />
-							{project.location}
-						</span>
-					)}
-					<ArrowUpRight className='mt-1 w-4 h-4 text-blue-600 opacity-0 -translate-x-1 translate-y-1 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100' />
+				<div className='flex flex-col items-end gap-2 text-sm text-slate shrink-0 pt-1'>
+					{project.location && <span>{project.location}</span>}
+					<ArrowUpRight className='w-5 h-5 text-cobalt opacity-0 -translate-x-1 translate-y-1 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100' aria-hidden />
 				</div>
 			</Link>
 		</li>
@@ -231,13 +160,13 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 
 	return (
 		<PageWrapper>
-			<div className='min-h-screen bg-white'>
+			<div className='min-h-screen'>
 				<div className='container-page'>
 					<PageHeader count={list.length} />
 
 					{list.length === 0 ? (
-						<div className='text-center py-16 space-y-5'>
-							<p className='text-gray-600'>No projects published yet. Check back soon.</p>
+						<div className='py-16 space-y-5'>
+							<p className='font-serif text-xl text-slate'>No projects published yet. Check back soon.</p>
 							<Button href='/#get-in-touch' variant='outline'>
 								Get in touch
 							</Button>
@@ -245,31 +174,25 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 					) : (
 						<>
 							<div className='md:hidden space-y-6'>
-								{list.map((project, i) => (
-									<MobileProjectCard key={project._id} project={project} index={i} reducedMotion={reducedMotion} />
+								{list.map((project) => (
+									<MobileProjectCard key={project._id} project={project} />
 								))}
 							</div>
 
 							<ul className='hidden md:block relative z-10'>
-								{list.map((project, i) => (
-									<DesktopProjectRow key={project._id} project={project} index={i} onHover={setHoveredProject} />
-								))}
+								{list.map((project, i) => {
+									const year = projectYear(project.date);
+									const showYear = i === 0 || year !== projectYear(list[i - 1].date);
+									return <DesktopProjectRow key={project._id} project={project} year={showYear ? year : null} onHover={setHoveredProject} />;
+								})}
 							</ul>
 
 							<AnimatePresence>
-								{hoveredProject && (
-									<HoverPreview
-										key={hoveredProject._id}
-										project={hoveredProject}
-										x={previewX}
-										y={previewY}
-										reducedMotion={reducedMotion}
-									/>
-								)}
+								{hoveredProject && <HoverPreview key={hoveredProject._id} project={hoveredProject} x={previewX} y={previewY} reducedMotion={reducedMotion} />}
 							</AnimatePresence>
 
-							<div className='flex flex-col items-center text-center gap-3 mt-16 md:mt-20 pt-10 border-t border-gray-100'>
-								<p className='text-sm text-gray-500'>Want something similar?</p>
+							<div className='mt-16 md:mt-20 pt-10 border-t border-line flex flex-col items-start gap-4'>
+								<p className='font-serif text-xl text-slate'>Want something similar?</p>
 								<Button href='/#get-in-touch'>Get in touch</Button>
 							</div>
 						</>

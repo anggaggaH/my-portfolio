@@ -10,6 +10,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { aboutContent } from '@/content/home';
 import { cn } from '@/lib/utils';
 
+const navLink = 'min-h-11 inline-flex items-center text-sm font-medium text-ink hover:text-cobalt transition-colors cursor-pointer';
+
 export function Header() {
 	const [isOpen, setIsOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
@@ -59,6 +61,8 @@ export function Header() {
 		setIsOpen(false);
 	};
 
+	const menuItem = 'text-left text-4xl font-semibold tracking-tight hover:text-white/70 transition-colors cursor-pointer min-h-11';
+
 	const menu = mounted
 		? createPortal(
 				<AnimatePresence>
@@ -68,7 +72,7 @@ export function Header() {
 								type='button'
 								aria-label='Close menu overlay'
 								initial={{ opacity: 0 }}
-								animate={{ opacity: 0.4 }}
+								animate={{ opacity: 0.5 }}
 								exit={{ opacity: 0 }}
 								transition={{ duration: 0.25 }}
 								className='absolute inset-0 bg-black'
@@ -80,68 +84,49 @@ export function Header() {
 								animate={{ x: 0 }}
 								exit={{ x: '100%' }}
 								transition={{ type: 'tween', duration: 0.35 }}
-								className='absolute top-0 right-0 h-full w-full md:w-1/2 bg-white px-6 py-6 md:px-10 md:py-8 flex flex-col justify-between overflow-hidden shadow-2xl'
+								className='on-ink absolute top-0 right-0 h-full w-full md:w-1/2 bg-ink text-white px-6 py-6 md:px-10 md:py-8 flex flex-col justify-between overflow-hidden'
 							>
-								<div className='relative flex flex-col gap-6 w-full flex-1 overflow-y-auto pt-14'>
-									<div className='grid grid-cols-1 md:grid-cols-2 w-full mx-auto gap-8 md:gap-12 items-start'>
-										<div className='space-y-4'>
-											<h4 className='text-sm text-gray-500'>Social</h4>
-											<ul className='space-y-2'>
-												<li>
-													<a href={aboutContent.linkedin} className='hover:text-blue-600' target='_blank' rel='noopener noreferrer'>
-														LinkedIn
-													</a>
-												</li>
-												<li>
-													<a
-														href='https://instagram.com/anggaggah_/'
-														className='hover:text-blue-600'
-														target='_blank'
-														rel='noopener noreferrer'
-													>
-														Instagram
-													</a>
-												</li>
-												<li>
-													<a href={aboutContent.github} className='hover:text-blue-600' target='_blank' rel='noopener noreferrer'>
-														GitHub
-													</a>
-												</li>
-											</ul>
-										</div>
+								<div className='relative flex flex-col gap-10 w-full flex-1 overflow-y-auto pt-20'>
+									<nav aria-label='Menu'>
+										<ul className='flex flex-col gap-2 items-start'>
+											<li>
+												<button onClick={() => scrollToSection('about-section')} className={menuItem}>
+													About Me
+												</button>
+											</li>
+											<li>
+												<Link href='/projects' className={cn(menuItem, 'inline-flex items-center')} onClick={() => setIsOpen(false)}>
+													Projects
+												</Link>
+											</li>
+											<li>
+												<button onClick={() => scrollToSection('get-in-touch')} className={menuItem}>
+													Get In Touch
+												</button>
+											</li>
+										</ul>
+									</nav>
 
-										<div className='space-y-6'>
-											<h4 className='text-sm text-gray-500'>Menu</h4>
-											<ul className='space-y-4 text-xl md:text-2xl font-medium'>
-												<li>
-													<button
-														onClick={() => scrollToSection('about-section')}
-														className='cursor-pointer text-xl md:text-2xl font-medium hover:text-blue-600'
-													>
-														About Me
-													</button>
+									<div>
+										<h4 className='text-sm text-white/70 mb-2'>Social</h4>
+										<ul className='flex flex-wrap gap-x-6'>
+											{[
+												['LinkedIn', aboutContent.linkedin],
+												['Instagram', 'https://instagram.com/anggaggah_/'],
+												['GitHub', aboutContent.github],
+											].map(([label, href]) => (
+												<li key={label}>
+													<a href={href} className='min-h-11 inline-flex items-center hover:text-white/70' target='_blank' rel='noopener noreferrer'>
+														{label}
+													</a>
 												</li>
-												<li>
-													<Link href='/projects' className='hover:text-blue-600' onClick={() => setIsOpen(false)}>
-														Projects
-													</Link>
-												</li>
-												<li>
-													<button
-														onClick={() => scrollToSection('get-in-touch')}
-														className='cursor-pointer text-xl md:text-2xl font-medium hover:text-blue-600'
-													>
-														Get In Touch
-													</button>
-												</li>
-											</ul>
-										</div>
+											))}
+										</ul>
 									</div>
 								</div>
 
-								<div className='space-y-4 pt-6 border-t border-gray-100'>
-									<h4 className='text-sm text-gray-500'>Get in touch</h4>
-									<a href={`mailto:${aboutContent.email}`} className='text-base'>
+								<div className='pt-6 border-t border-white/20'>
+									<a href={`mailto:${aboutContent.email}`} className='text-base min-h-11 inline-flex items-center hover:text-white/70'>
 										{aboutContent.email}
 									</a>
 								</div>
@@ -157,50 +142,43 @@ export function Header() {
 		<>
 			<header
 				className={cn(
-					'fixed top-0 left-0 w-full px-6 py-4 flex justify-between items-center text-black transition-colors duration-300',
-					isOpen ? 'z-[10001] bg-transparent pointer-events-none' : 'z-[100]',
-					scrolled && !isOpen && 'bg-white/90 backdrop-blur-md border-b border-gray-100'
+					'fixed top-0 left-0 w-full transition-colors duration-300',
+					isOpen ? 'z-[10001] pointer-events-none' : 'z-[100]',
+					scrolled && !isOpen && 'bg-mist/90 backdrop-blur-md border-b border-line'
 				)}
 			>
-				<Link
-					href='/'
-					className={cn(
-						'text-xl font-bold relative z-10 transition-opacity duration-200',
-						isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-					)}
-				>
-					AH
-				</Link>
-
-				<button
-					onClick={() => setIsOpen(!isOpen)}
-					aria-label={isOpen ? 'Close Menu' : 'Open Menu'}
-					className='btn text-black bg-transparent p-1 relative z-10 pointer-events-auto'
-				>
-					<AnimatePresence mode='wait' initial={false}>
-						{isOpen ? (
-							<motion.div
-								key='close'
-								initial={{ rotate: -90, opacity: 0 }}
-								animate={{ rotate: 0, opacity: 1 }}
-								exit={{ rotate: 90, opacity: 0 }}
-								transition={{ duration: 0.2 }}
-							>
-								<X size={28} />
-							</motion.div>
-						) : (
-							<motion.div
-								key='menu'
-								initial={{ rotate: 90, opacity: 0 }}
-								animate={{ rotate: 0, opacity: 1 }}
-								exit={{ rotate: -90, opacity: 0 }}
-								transition={{ duration: 0.2 }}
-							>
-								<Menu size={28} />
-							</motion.div>
+				<div className='max-w-6xl mx-auto px-5 md:px-8 h-16 flex justify-between items-center'>
+					<Link
+						href='/'
+						className={cn(
+							'min-h-11 inline-flex items-center text-xl font-bold tracking-tight transition-opacity duration-200',
+							isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
 						)}
-					</AnimatePresence>
-				</button>
+					>
+						AH
+					</Link>
+
+					<nav aria-label='Primary' className='hidden md:flex items-center gap-8'>
+						<button onClick={() => scrollToSection('about-section')} className={navLink}>
+							About Me
+						</button>
+						<Link href='/projects' className={navLink}>
+							Projects
+						</Link>
+						<button onClick={() => scrollToSection('get-in-touch')} className={navLink}>
+							Get In Touch
+						</button>
+					</nav>
+
+					<button
+						onClick={() => setIsOpen(!isOpen)}
+						aria-label={isOpen ? 'Close Menu' : 'Open Menu'}
+						aria-expanded={isOpen}
+						className={cn('md:hidden btn h-11 w-11 grid place-items-center pointer-events-auto transition-colors', isOpen ? 'text-white' : 'text-ink')}
+					>
+						{isOpen ? <X size={28} /> : <Menu size={28} />}
+					</button>
+				</div>
 			</header>
 			{menu}
 		</>
