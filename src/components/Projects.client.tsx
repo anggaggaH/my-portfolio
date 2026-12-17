@@ -17,7 +17,7 @@ import { easeOut } from '@/lib/motion';
 
 const PREVIEW_W = 288;
 const PREVIEW_H = 180;
-const PREVIEW_OFFSET = 24;
+const PREVIEW_OFFSET = 32;
 const PREVIEW_PAD = 16;
 
 function projectYear(date?: string) {
@@ -40,6 +40,32 @@ function TechTags({ tech, limit = 3 }: { tech?: string[]; limit?: number }) {
 				</li>
 			))}
 		</ul>
+	);
+}
+
+/** Thumbnail with graceful fallback: broken/missing Sanity assets show a
+ *  titled placeholder instead of a broken-image icon or blank box. */
+function ProjectThumb({ project, sizes, className = '' }: { project: Project; sizes: string; className?: string }) {
+	const url = project.mainImage?.asset?.url;
+	const [failed, setFailed] = useState(false);
+	const [loaded, setLoaded] = useState(false);
+	if (!url || failed) {
+		return (
+			<div className='absolute inset-0 grid place-items-center bg-gradient-to-br from-cobalt-soft to-mist p-4 text-center' aria-hidden>
+				<span className='text-sm font-semibold text-cobalt-deep'>{project.title}</span>
+			</div>
+		);
+	}
+	return (
+		<Image
+			src={url}
+			alt=''
+			fill
+			sizes={sizes}
+			onError={() => setFailed(true)}
+			onLoad={() => setLoaded(true)}
+			className={`object-cover object-top transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
+		/>
 	);
 }
 
@@ -68,9 +94,7 @@ function MobileProjectCard({ project }: { project: Project }) {
 		<motion.article layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.4, ease: easeOut }}>
 			<Link href={`/projects/${project.slug.current}`} className='card-lift group block rounded-xl border border-line bg-surface overflow-hidden'>
 				<div className='relative aspect-[16/10] bg-mist'>
-					{project.mainImage?.asset?.url && (
-						<Image src={project.mainImage.asset.url} alt={project.title} fill sizes='100vw' className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none' />
-					)}
+					<ProjectThumb project={project} sizes='100vw' className='transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none' />
 				</div>
 				<div className='p-5 space-y-3'>
 					<p className='text-sm text-slate'>{meta}</p>
@@ -88,20 +112,22 @@ function MobileProjectCard({ project }: { project: Project }) {
 
 function HoverPreview({ project, x, y, reducedMotion }: { project: Project; x: MotionValue<number>; y: MotionValue<number>; reducedMotion: boolean }) {
 	const url = project.mainImage?.asset?.url;
-	if (!url) return null;
+	const [loaded, setLoaded] = useState(false);
+	const [failed, setFailed] = useState(false);
+	if (!url || failed) return null;
 
 	return (
 		<motion.div
 			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
+			animate={{ opacity: loaded ? 1 : 0 }}
 			exit={{ opacity: 0 }}
 			transition={{ duration: reducedMotion ? 0.1 : 0.2 }}
-			className='pointer-events-none fixed left-0 top-0 z-50 hidden md:block'
+			className='pointer-events-none fixed left-0 top-0 z-40 hidden md:block [&_*]:pointer-events-none'
 			style={{ x, y, width: PREVIEW_W }}
 			aria-hidden='true'
 		>
-			<div className='relative overflow-hidden rounded-lg bg-surface shadow-xl ring-1 ring-line' style={{ height: PREVIEW_H }}>
-				<Image src={url} alt='' fill sizes='288px' className='object-cover object-top' />
+			<div className='pointer-events-none relative overflow-hidden rounded-lg bg-mist shadow-xl ring-1 ring-line' style={{ height: PREVIEW_H }}>
+				<Image src={url} alt='' fill sizes='288px' onLoad={() => setLoaded(true)} onError={() => setFailed(true)} className='pointer-events-none object-cover object-top' />
 			</div>
 		</motion.div>
 	);
@@ -120,12 +146,11 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 				onMouseLeave={() => onHover(null)}
 				onFocus={() => onHover(project)}
 				onBlur={() => onHover(null)}
-				className='group grid grid-cols-[10rem_1fr_auto] items-start gap-6 border-t border-line py-6 transition-all duration-300 hover:border-ink hover:pl-3 motion-reduce:transform-none'
+				onClick={() => onHover(null)}
+				className='group relative z-10 cursor-pointer grid grid-cols-[10rem_1fr_auto] items-start gap-6 border-t border-line py-6 transition-all duration-300 hover:border-ink hover:pl-3 motion-reduce:transform-none'
 			>
 				<div className='relative aspect-[16/10] overflow-hidden rounded-lg bg-mist ring-1 ring-line'>
-					{project.mainImage?.asset?.url && (
-						<Image src={project.mainImage.asset.url} alt='' fill sizes='160px' className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transform-none' />
-					)}
+					<ProjectThumb project={project} sizes='160px' className='transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transform-none' />
 				</div>
 				<div className='min-w-0 space-y-2'>
 					<h2 className='text-2xl font-semibold tracking-tight group-hover:text-cobalt transition-colors'>{project.title}</h2>
@@ -158,8 +183,10 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 			mouseY.set(y);
 		};
 
+		const clearOnScroll = () => setHoveredProject(null);
 		window.addEventListener('mousemove', handleMouseMove, { passive: true });
-		return () => window.removeEventListener('mousemove', handleMouseMove);
+		window.addEventListener('scroll', clearOnScroll, { passive: true });
+		return () => { window.removeEventListener('mousemove', handleMouseMove); window.removeEventListener('scroll', clearOnScroll); };
 	}, [mouseX, mouseY]);
 
 	const [query, setQuery] = useState('');
@@ -237,7 +264,7 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 					) : (
 						<>
 							<div className='md:hidden space-y-6'>
-								<AnimatePresence mode='popLayout'>
+								<AnimatePresence>
 								{list.map((project) => (
 									<MobileProjectCard key={project._id} project={project} />
 								))}
@@ -245,7 +272,7 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 							</div>
 
 							<ul className='hidden md:block relative z-10'>
-								<AnimatePresence mode='popLayout'>
+								<AnimatePresence>
 								{list.map((project, i) => {
 									const year = projectYear(project.date);
 									const showYear = i === 0 || year !== projectYear(list[i - 1].date);

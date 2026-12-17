@@ -85,7 +85,7 @@ export const productsContent = {
 			description:
 				'The umbrella for my digital products — thoughtful software for everyday life. Undangan Syar\'i is its first live product; more is in the works.',
 			stack: ['Product strategy', 'Automation', 'Fullstack builds'],
-			href: 'https://qurata.vercell.app',
+			href: 'https://qurata.vercel.app',
 			cta: 'See what is coming',
 			caseStudy: null,
 		},

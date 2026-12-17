@@ -10,7 +10,7 @@ export function ScrollToTop() {
 	const reducedMotion = usePrefersReducedMotion();
 
 	useEffect(() => {
-		const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.9);
+		const onScroll = () => setShow(window.scrollY > Math.max(500, window.innerHeight * 0.9));
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
 		return () => window.removeEventListener('scroll', onScroll);

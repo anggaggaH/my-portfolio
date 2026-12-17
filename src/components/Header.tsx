@@ -33,13 +33,29 @@ export function Header() {
 
 	useEffect(() => {
 		if (pathname !== '/') { setActiveSection(null); return; }
-		const ids = ['products', 'about-section', 'get-in-touch'];
-		const observer = new IntersectionObserver(
-			(entries) => entries.forEach((e) => e.isIntersecting && setActiveSection(e.target.id)),
-			{ rootMargin: '-40% 0px -55% 0px' }
-		);
-		ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
-		return () => observer.disconnect();
+		// Deterministic scroll-position tracking: active = last section whose top
+		// has passed 40% of the viewport; none while still in the hero.
+		const map: [string, string][] = [
+			['products', 'products'],
+			['featured-projects', 'projects'],
+			['about-section', 'about-section'],
+			['skills', 'about-section'],
+			['career', 'about-section'],
+			['get-in-touch', 'get-in-touch'],
+		];
+		const update = () => {
+			const probe = window.scrollY + window.innerHeight * 0.4;
+			let current: string | null = null;
+			for (const [id, nav] of map) {
+				const el = document.getElementById(id);
+				if (el && el.getBoundingClientRect().top + window.scrollY <= probe) current = nav;
+			}
+			setActiveSection(current);
+		};
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
 	}, [pathname]);
 
 	useEffect(() => {
@@ -171,13 +187,13 @@ export function Header() {
 					</Link>
 
 					<nav aria-label='Primary' className='hidden md:flex items-center gap-8'>
-						<button onClick={() => scrollToSection('about-section')} className={navLink}>
+						<button onClick={() => scrollToSection('about-section')} data-active={activeSection === 'about-section'} className={navLink}>
 							About Me
 						</button>
-						<button onClick={() => scrollToSection('products')} data-active={activeSection === 'products'} className={navLink}>Products</button><Link href='/projects' className={navLink}>
+						<button onClick={() => scrollToSection('products')} data-active={activeSection === 'products'} className={navLink}>Products</button><Link href='/projects' data-active={activeSection === 'projects' || pathname.startsWith('/projects')} className={navLink}>
 							Projects
 						</Link>
-						<button onClick={() => scrollToSection('get-in-touch')} className={navLink}>
+						<button onClick={() => scrollToSection('get-in-touch')} data-active={activeSection === 'get-in-touch'} className={navLink}>
 							Get In Touch
 						</button>
 					</nav>

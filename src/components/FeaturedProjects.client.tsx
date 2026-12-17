@@ -35,10 +35,17 @@ function TechTags({ tech }: { tech?: string[] }) {
 /** Browser-style frame. Screenshots are top-aligned so the page header stays visible when cropped. */
 function Frame({ project, priority, className }: { project: Project; priority?: boolean; className?: string }) {
 	const url = project.mainImage?.asset?.url;
+	const [failed, setFailed] = useState(false);
 	return (
 		<div className={cn('group rounded-xl bg-white/10 ring-1 ring-white/20 p-2 transition-all duration-500', className)}>
 			<div className='relative aspect-[16/10] rounded-lg overflow-hidden bg-surface'>
-				{url && <Image src={url} alt={project.title} fill sizes='(max-width: 768px) 100vw, 640px' priority={priority} className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none' />}
+				{url && !failed ? (
+					<Image src={url} alt={project.title} fill sizes='(max-width: 768px) 100vw, 640px' priority={priority} onError={() => setFailed(true)} className='object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none' />
+				) : (
+					<div className='absolute inset-0 grid place-items-center bg-gradient-to-br from-cobalt-soft to-mist p-6 text-center' aria-hidden>
+						<span className='font-semibold text-cobalt-deep'>{project.title}</span>
+					</div>
+				)}
 			</div>
 		</div>
 	);
@@ -143,7 +150,7 @@ export function FeaturedProjectsClient({ projects }: { projects: Project[] }) {
 							{list.map((project, i) => (
 								<button key={project._id} type='button' aria-label={`Show ${project.title}`} aria-current={i === activeIndex || undefined}
 									onClick={() => document.getElementById(`reel-d-${project._id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-									className={cn('h-2 min-h-0 rounded-full transition-all duration-500', i === activeIndex ? 'w-10 bg-white' : 'w-2 bg-white/35 hover:bg-white/70')} />
+									className='group/dot grid h-11 min-h-11 place-items-center px-1'><span className={cn('block h-2 rounded-full transition-all duration-500', i === activeIndex ? 'w-10 bg-white' : 'w-2 bg-white/35 group-hover/dot:bg-white/70')} /></button>
 							))}
 						</div>
 					</div>
