@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, motion, useMotionValue, useSpring, type MotionValue } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
@@ -168,26 +169,65 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 
 export function ProjectsClient({ projects }: { projects: Project[] }) {
 	const reducedMotion = usePrefersReducedMotion();
+	const pathname = usePathname();
 	const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
+	// The preview only appears once a real pointer position is known, so a
+	// restored (Back / bfcache) page never flashes it at the top-left corner.
+	const hasPointerPosition = useRef(false);
 
-	const mouseX = useMotionValue(0);
-	const mouseY = useMotionValue(0);
+	// Start fully off-screen: (0, 0) would render a clipped preview in the
+	// top-left corner before the first mousemove.
+	const mouseX = useMotionValue(-PREVIEW_W - PREVIEW_PAD);
+	const mouseY = useMotionValue(-PREVIEW_H - PREVIEW_PAD);
 	const springX = useSpring(mouseX, { stiffness: 300, damping: 32, mass: 0.5 });
 	const springY = useSpring(mouseY, { stiffness: 300, damping: 32, mass: 0.5 });
+
+	const clearPreview = useCallback(() => {
+		setHoveredProject(null);
+		hasPointerPosition.current = false;
+		mouseX.set(-PREVIEW_W - PREVIEW_PAD);
+		mouseY.set(-PREVIEW_H - PREVIEW_PAD);
+		springX.jump(-PREVIEW_W - PREVIEW_PAD);
+		springY.jump(-PREVIEW_H - PREVIEW_PAD);
+	}, [mouseX, mouseY, springX, springY]);
+
+	// Router-cache / bfcache restores can resurrect hover state from before
+	// navigating to a case study; always start (and return) hidden.
+	useEffect(() => {
+		clearPreview();
+	}, [pathname, clearPreview]);
 
 	useEffect(() => {
 		const handleMouseMove = (e: MouseEvent) => {
 			const x = Math.min(Math.max(PREVIEW_PAD, e.clientX + PREVIEW_OFFSET), window.innerWidth - PREVIEW_W - PREVIEW_PAD);
 			const y = Math.min(Math.max(PREVIEW_PAD, e.clientY + PREVIEW_OFFSET), window.innerHeight - PREVIEW_H - PREVIEW_PAD);
+			if (!hasPointerPosition.current) {
+				// First position after mount/restore: jump, don't spring in
+				// from off-screen across the page.
+				springX.jump(x);
+				springY.jump(y);
+				hasPointerPosition.current = true;
+			}
 			mouseX.set(x);
 			mouseY.set(y);
 		};
 
-		const clearOnScroll = () => setHoveredProject(null);
 		window.addEventListener('mousemove', handleMouseMove, { passive: true });
-		window.addEventListener('scroll', clearOnScroll, { passive: true });
-		return () => { window.removeEventListener('mousemove', handleMouseMove); window.removeEventListener('scroll', clearOnScroll); };
-	}, [mouseX, mouseY]);
+		window.addEventListener('scroll', clearPreview, { passive: true });
+		window.addEventListener('popstate', clearPreview);
+		window.addEventListener('pageshow', clearPreview);
+		window.addEventListener('blur', clearPreview);
+		document.documentElement.addEventListener('mouseleave', clearPreview);
+		return () => {
+			window.removeEventListener('mousemove', handleMouseMove);
+			window.removeEventListener('scroll', clearPreview);
+			window.removeEventListener('popstate', clearPreview);
+			window.removeEventListener('pageshow', clearPreview);
+			window.removeEventListener('blur', clearPreview);
+			document.documentElement.removeEventListener('mouseleave', clearPreview);
+			clearPreview();
+		};
+	}, [mouseX, mouseY, springX, springY, clearPreview]);
 
 	const [query, setQuery] = useState('');
 	const [techFilter, setTechFilter] = useState('All');
