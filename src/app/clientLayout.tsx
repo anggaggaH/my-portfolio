@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion'
 import { ReactQueryClientProvider } from '@/providers/ReactQueryProvider'
 import { usePathname } from 'next/navigation'
 import { Header } from '@/components/Header'
+import { ScrollProgress } from '@/components/ui/Reveal'
 import { Footer } from '@/components/Footer'
 import { useEffect } from 'react'
 
@@ -19,6 +20,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<AnimatePresence mode='wait' initial={false}>
 			<ReactQueryClientProvider key={pathname}>
+				<ScrollProgress />
 				<Header />
 				{children}
 				<Footer />
