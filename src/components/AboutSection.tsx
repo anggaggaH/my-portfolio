@@ -43,7 +43,7 @@ export function AboutSection() {
 							<dl className='mt-10 grid grid-cols-3 border-y border-line'>
 								{heroContent.stats.map((stat) => (
 									<div key={stat.label} className='py-5 pl-4 first:pl-0 border-l border-line first:border-l-0'>
-										<dd className='text-2xl md:text-3xl font-semibold tracking-tight'>{stat.label}</dd>
+										<dd className='text-xl md:text-3xl font-semibold tracking-tight break-words'>{stat.label}</dd>
 										<dt className='mt-1 text-sm text-slate'>{stat.sublabel}</dt>
 									</div>
 								))}

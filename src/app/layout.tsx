@@ -10,13 +10,46 @@ import './styles.scss';
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-serif', display: 'swap' });
 
+const description =
+	'Angga Hermawan is a fullstack developer in Jakarta building automation and digital products with React, Next.js, and TypeScript — including Undangan Syar\'i, a live invitation platform under Qurata.';
+
 export const metadata: Metadata = {
+	metadataBase: new URL('https://anggahermawan.com'),
 	title: {
-		default: 'Angga Hermawan | Web Developer',
+		default: 'Angga Hermawan — Fullstack Developer & Product Builder',
 		template: '%s | Angga Hermawan',
 	},
-	description: `Angga Hermawan is a Multi-skilled web developer with 6+ years of experience designing, coding, testing, and maintaining web applications. Passionate about creating impactful solutions and building excellent platforms through collaboration and clean code`,
-	keywords: ['Frontend Developer', 'Web Developer', 'Web Development', 'Jakarta', 'Desktop Applications', 'Websites'],
+	description,
+	keywords: [
+		'Fullstack Developer',
+		'Product Builder',
+		'React',
+		'Next.js',
+		'TypeScript',
+		'Automation',
+		'Digital Products',
+		'Jakarta',
+		'Indonesia',
+	],
+	authors: [{ name: 'Angga Hermawan', url: 'https://anggahermawan.com' }],
+	creator: 'Angga Hermawan',
+	alternates: { canonical: '/' },
+	openGraph: {
+		type: 'website',
+		locale: 'en_US',
+		url: 'https://anggahermawan.com',
+		siteName: 'Angga Hermawan',
+		title: 'Angga Hermawan — Fullstack Developer & Product Builder',
+		description,
+		images: [{ url: '/images/profile-hd.webp', alt: 'Angga Hermawan' }],
+	},
+	twitter: {
+		card: 'summary_large_image',
+		title: 'Angga Hermawan — Fullstack Developer & Product Builder',
+		description,
+		images: ['/images/profile-hd.webp'],
+	},
+	robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
@@ -27,6 +60,12 @@ export default function RootLayout({
 	return (
 		<html lang='en' className={`${display.variable} ${serif.variable}`}>
 			<body className='font-sans antialiased'>
+				<a
+					href='#main-content'
+					className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10002] focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white'
+				>
+					Skip to content
+				</a>
 				<Analytics />
 				<RouteChangeTracker />
 				<ClientLayout>{children}</ClientLayout>

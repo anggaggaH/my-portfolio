@@ -7,6 +7,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Project } from '@/types/project';
 import { cn } from '@/lib/utils';
+import { normalizeTechList } from '@/lib/tech';
 
 function meta(project: Project) {
 	return [project.date?.slice(0, 4), project.location].filter(Boolean).join(', ');
@@ -14,14 +15,14 @@ function meta(project: Project) {
 
 function Excerpt({ project }: { project: Project }) {
 	const text = [project.overview, project.problem, project.result].filter(Boolean).join(' ');
-	return <p className='font-serif text-lg leading-relaxed text-white/80 line-clamp-4 max-w-[52ch]'>{text}</p>;
+	return <p className='font-serif text-lg leading-relaxed text-white/90 line-clamp-4 max-w-[52ch]'>{text}</p>;
 }
 
 function TechTags({ tech }: { tech?: string[] }) {
 	if (!tech?.length) return null;
 	return (
 		<ul className='flex flex-wrap gap-2'>
-			{tech.slice(0, 5).map((item) => (
+			{normalizeTechList(tech).slice(0, 5).map((item) => (
 				<li key={item} className='text-xs text-white/85 border border-white/30 rounded px-2 py-1'>
 					{item}
 				</li>
@@ -58,7 +59,7 @@ function MobileCard({ project, index }: { project: Project; index: number }) {
 			<Link href={`/projects/${project.slug.current}`} className='group block space-y-5'>
 				<Frame project={project} priority={index === 0} />
 				<div className='space-y-3'>
-					<p className='text-sm text-white/70'>{meta(project)}</p>
+					<p className='text-sm text-white/85'>{meta(project)}</p>
 					<h3 className='text-2xl font-semibold tracking-tight'>{project.title}</h3>
 					<Excerpt project={project} />
 					<TechTags tech={project.technologies} />
@@ -89,7 +90,7 @@ function ReelPanel({ project, index, active, onInView }: { project: Project; ind
 				href={`/projects/${project.slug.current}`}
 				className={cn('group block space-y-4 transition-opacity duration-300', active ? 'opacity-100' : 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
 			>
-				<p className='text-sm text-white/70'>{meta(project)}</p>
+				<p className='text-sm text-white/85'>{meta(project)}</p>
 				<h3 className='text-3xl lg:text-4xl font-semibold tracking-tight'>{project.title}</h3>
 				<Excerpt project={project} />
 				<TechTags tech={project.technologies} />
@@ -114,7 +115,7 @@ export function FeaturedProjectsClient({ projects }: { projects: Project[] }) {
 					<h2 id='featured-title' className='section-title'>
 						Featured Projects
 					</h2>
-					<p className='mt-4 font-serif text-lg text-white/80 max-w-[52ch]'>A few recent builds — case studies with problem, solution, and results.</p>
+					<p className='mt-4 font-serif text-lg text-white/90 max-w-[52ch]'>A few recent builds — case studies with problem, solution, and results.</p>
 				</div>
 			</div>
 

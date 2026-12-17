@@ -120,23 +120,36 @@ export function HomeHero({ projects = [] }: { projects?: Project[] }) {
 		<section className='relative min-h-[88svh] flex items-center pt-24 pb-14 md:pb-20 overflow-x-clip'>
 			<div className='w-full max-w-6xl mx-auto px-5 md:px-8'>
 				<div className='grid lg:grid-cols-12 gap-14 lg:gap-8 items-center'>
-					<div className='lg:col-span-5'>
+					<div className='lg:col-span-5 min-w-0'>
+						<p className='mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-cobalt-deep'>{heroContent.eyebrow}</p>
 						{/* Sized to its column: 8 letters of the last name must never outgrow it. */}
 						<h1 className='text-[clamp(3.5rem,15vw,7rem)] lg:text-[min(6rem,7.6vw)] font-extrabold tracking-tighter leading-[0.9]'>
 							<ClipRevealWords text={heroContent.firstName} delay={0.05} as='span' className='block' wordClassName='pb-[0.08em]' />
 							<ClipRevealWords text={heroContent.lastName} delay={0.15} as='span' className='block' wordClassName='pb-[0.08em]' />
 						</h1>
 
-						<p className='mt-8 font-serif text-xl md:text-2xl text-slate max-w-md leading-snug'>{heroContent.tagline}</p>
+						<p className='mt-6 text-lg font-semibold tracking-tight'>Fullstack Developer &amp; Product Builder</p>
+						<p className='mt-3 font-serif text-xl md:text-2xl text-slate max-w-md leading-snug'>{heroContent.tagline}</p>
 
 						<div className='mt-8 flex flex-wrap gap-3'>
-							<Button href='/projects'>View Projects</Button>
+							<Button href='/#products'>See my products</Button>
+							<Button href='/projects' variant='outline'>
+								View case studies
+							</Button>
 							<Button href='/#get-in-touch' variant='outline'>
-								Get In Touch
+								Hire me
 							</Button>
 						</div>
 
-						<div className='mt-10 flex items-center gap-3'>
+						<dl className='mt-10 grid grid-cols-3 gap-4 border-y border-line py-5'>
+							{heroContent.stats.map((stat) => (
+								<div key={stat.label} className='min-w-0'>
+									<dd className='text-lg md:text-2xl font-semibold tracking-tight'>{stat.label}</dd>
+									<dt className='mt-1 text-xs md:text-sm text-slate'>{stat.sublabel}</dt>
+								</div>
+							))}
+						</dl>
+						<div className='mt-8 flex items-center gap-3'>
 							<span className='relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface ring-1 ring-line'>
 								<Image
 									src={heroContent.profileImage}
@@ -148,7 +161,7 @@ export function HomeHero({ projects = [] }: { projects?: Project[] }) {
 							</span>
 							<p className='flex items-center gap-2 text-sm text-slate'>
 								<span className='h-2 w-2 rounded-full bg-ok' aria-hidden />
-								Open to opportunities
+								Open to opportunities · Jakarta, working remotely
 							</p>
 						</div>
 					</div>

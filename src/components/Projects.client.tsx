@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion, useMotionValue, useSpring, type MotionValue } from 'framer-motion';
@@ -11,6 +11,7 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { Button } from '@/components/ui/button';
 import { projectsPageContent } from '@/content/home';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { normalizeTechList } from '@/lib/tech';
 
 const PREVIEW_W = 288;
 const PREVIEW_H = 180;
@@ -31,7 +32,7 @@ function TechTags({ tech, limit = 3 }: { tech?: string[]; limit?: number }) {
 	if (!tech?.length) return null;
 	return (
 		<ul className='flex flex-wrap gap-2'>
-			{tech.slice(0, limit).map((item) => (
+			{normalizeTechList(tech).slice(0, limit).map((item) => (
 				<li key={item} className='text-xs text-slate border border-line rounded px-2 py-1'>
 					{item}
 				</li>
@@ -117,8 +118,13 @@ function DesktopProjectRow({ project, year, onHover }: { project: Project; year:
 				onMouseLeave={() => onHover(null)}
 				onFocus={() => onHover(project)}
 				onBlur={() => onHover(null)}
-				className='group grid grid-cols-[1fr_auto] items-start gap-6 border-t border-line py-6 transition-colors hover:border-ink'
+				className='group grid grid-cols-[10rem_1fr_auto] items-start gap-6 border-t border-line py-6 transition-colors hover:border-ink'
 			>
+				<div className='relative aspect-[16/10] overflow-hidden rounded-lg bg-mist ring-1 ring-line'>
+					{project.mainImage?.asset?.url && (
+						<Image src={project.mainImage.asset.url} alt='' fill sizes='160px' className='object-cover object-top' />
+					)}
+				</div>
 				<div className='min-w-0 space-y-2'>
 					<h2 className='text-2xl font-semibold tracking-tight group-hover:text-cobalt transition-colors'>{project.title}</h2>
 					{text && <p className='font-serif text-base text-slate leading-relaxed line-clamp-1'>{text}</p>}
@@ -154,19 +160,74 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 		return () => window.removeEventListener('mousemove', handleMouseMove);
 	}, [mouseX, mouseY]);
 
-	const list = projects ?? [];
+	const [query, setQuery] = useState('');
+	const [techFilter, setTechFilter] = useState('All');
+	const allTech = useMemo(
+		() => ['All', ...[...new Set((projects ?? []).flatMap((p) => normalizeTechList(p.technologies)))].sort()],
+		[projects]
+	);
+	const list = useMemo(() => {
+		const q = query.trim().toLowerCase();
+		return (projects ?? []).filter((p) => {
+			const matchesTech = techFilter === 'All' || normalizeTechList(p.technologies).includes(techFilter);
+			const matchesQuery =
+				!q ||
+				[p.title, p.overview, p.location, ...normalizeTechList(p.technologies)]
+					.filter(Boolean)
+					.join(' ')
+					.toLowerCase()
+					.includes(q);
+			return matchesTech && matchesQuery;
+		});
+	}, [projects, query, techFilter]);
 	const previewX = reducedMotion ? mouseX : springX;
 	const previewY = reducedMotion ? mouseY : springY;
 
 	return (
 		<PageWrapper>
-			<div className='min-h-screen'>
+			<main id='main-content' className='min-h-screen'>
 				<div className='container-page'>
-					<PageHeader count={list.length} />
+					<PageHeader count={projects?.length ?? 0} />
 
+
+					<div className='mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
+						<div className='w-full max-w-md'>
+							<label htmlFor='project-search' className='mb-2 block text-sm font-medium'>
+								Search projects
+							</label>
+							<input
+								id='project-search'
+								type='search'
+								value={query}
+								onChange={(e) => setQuery(e.target.value)}
+								placeholder='Search by name, stack, or place…'
+								className='min-h-11 w-full rounded-md border border-edge bg-surface px-3 py-2.5 text-base'
+							/>
+						</div>
+						<div>
+							<label htmlFor='project-tech' className='mb-2 block text-sm font-medium'>
+								Technology
+							</label>
+							<select
+								id='project-tech'
+								value={techFilter}
+								onChange={(e) => setTechFilter(e.target.value)}
+								className='min-h-11 w-full md:w-auto rounded-md border border-edge bg-surface px-3 py-2.5 text-base'
+							>
+								{allTech.map((tech) => (
+									<option key={tech} value={tech}>
+										{tech}
+									</option>
+								))}
+							</select>
+						</div>
+					</div>
+					<p role='status' className='mb-8 text-sm text-slate'>
+						Showing {list.length} of {projects?.length ?? 0} projects
+					</p>
 					{list.length === 0 ? (
 						<div className='py-16 space-y-5'>
-							<p className='font-serif text-xl text-slate'>No projects published yet. Check back soon.</p>
+							<p className='font-serif text-xl text-slate'>No projects match that search yet. Try a different term or technology.</p>
 							<Button href='/#get-in-touch' variant='outline'>
 								Get in touch
 							</Button>
@@ -198,7 +259,7 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 						</>
 					)}
 				</div>
-			</div>
+			</main>
 		</PageWrapper>
 	);
 }

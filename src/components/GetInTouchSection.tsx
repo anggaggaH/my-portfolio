@@ -1,5 +1,5 @@
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import { ContactForm } from '@/components/contact/ContactForm';
+import { LazyContactForm } from '@/components/contact/LazyContactForm';
 import { aboutContent, getInTouchContent } from '@/content/home';
 
 const iconLink = 'text-ink hover:text-cobalt transition-colors min-h-11 min-w-11 grid place-items-center';
@@ -37,7 +37,7 @@ export function GetInTouchSection() {
 					</div>
 
 					<div className='rounded-xl border border-line bg-surface p-6 md:p-8'>
-						<ContactForm />
+						<LazyContactForm />
 					</div>
 				</div>
 			</div>

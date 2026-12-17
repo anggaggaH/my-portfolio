@@ -95,7 +95,7 @@ export function Header() {
 												</button>
 											</li>
 											<li>
-												<Link href='/projects' className={cn(menuItem, 'inline-flex items-center')} onClick={() => setIsOpen(false)}>
+												<button onClick={() => scrollToSection('products')} className={menuItem}>Products</button></li><li><Link href='/projects' className={cn(menuItem, 'inline-flex items-center')} onClick={() => setIsOpen(false)}>
 													Projects
 												</Link>
 											</li>
@@ -155,14 +155,14 @@ export function Header() {
 							isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
 						)}
 					>
-						AH
+						AH<span className='sr-only'> — Angga Hermawan, home</span>
 					</Link>
 
 					<nav aria-label='Primary' className='hidden md:flex items-center gap-8'>
 						<button onClick={() => scrollToSection('about-section')} className={navLink}>
 							About Me
 						</button>
-						<Link href='/projects' className={navLink}>
+						<button onClick={() => scrollToSection('products')} className={navLink}>Products</button><Link href='/projects' className={navLink}>
 							Projects
 						</Link>
 						<button onClick={() => scrollToSection('get-in-touch')} className={navLink}>

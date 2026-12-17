@@ -2,14 +2,19 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { aboutContent } from '@/content/home';
 
 export function Footer() {
+	const year = new Date().getFullYear();
 	return (
 		<footer className='border-t border-line'>
-			<div className='max-w-6xl mx-auto px-5 md:px-8 py-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between'>
+			<div className='max-w-6xl mx-auto px-5 md:px-8 py-10 flex flex-col gap-6 md:flex-row md:items-start md:justify-between'>
 				<div>
 					<p className='font-semibold'>Angga Hermawan</p>
-					<a href={`mailto:${aboutContent.email}`} className='text-sm text-slate hover:text-cobalt inline-flex min-h-11 items-center'>
+					<p className='mt-1 text-sm text-slate'>Fullstack Developer &amp; Product Builder · Jakarta, Indonesia</p>
+					<a href={`mailto:${aboutContent.email}`} className='text-sm text-slate hover:text-cobalt inline-flex min-h-11 items-center break-all'>
 						{aboutContent.email}
 					</a>
+					<p className='text-xs text-slate max-w-md'>
+						© {year} Angga Hermawan. Contact-form details are used only to reply to your message.
+					</p>
 				</div>
 				<div className='flex items-center gap-1'>
 					<a href={aboutContent.github} target='_blank' rel='noopener noreferrer' aria-label='GitHub' className='text-slate hover:text-cobalt min-h-11 min-w-11 grid place-items-center'>

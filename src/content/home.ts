@@ -1,26 +1,26 @@
 export const heroContent = {
-	eyebrow: 'Portfolio · 2026',
+	eyebrow: 'Fullstack Developer · Product Builder · Jakarta',
 	firstName: 'Angga',
 	lastName: 'Hermawan',
-	tagline: 'Building interfaces that feel fast, clear, and human.',
-	rotatingPhrases: ['clean, responsive interfaces', 'scalable web applications', 'human-centered experiences'],
+	tagline: 'I build automation and digital products end to end — from interface to payments, data, and deployment.',
+	rotatingPhrases: ['digital products people pay for', 'automation that removes busywork', 'interfaces that feel fast and human'],
 	stats: [
-		{ label: '6+ Years', sublabel: 'Experience' },
-		{ label: 'Frontend', sublabel: 'Specialty' },
-		{ label: 'Open', sublabel: 'To opportunities' },
+		{ label: 'Since 2017', sublabel: 'Building for the web' },
+		{ label: '20', sublabel: 'Case studies' },
+		{ label: 'Live', sublabel: 'Products in production' },
 	],
-	stack: ['React', 'Next.js', 'TypeScript'],
+	stack: ['React', 'Next.js', 'TypeScript', 'Supabase'],
 	profileImage: '/images/profile-hd.webp',
 };
 
 export const aboutContent = {
 	eyebrow: 'About',
-	headline: 'I build websites with purpose and precision — clean, responsive, and human-centered.',
+	headline: 'A fullstack developer who ships products, not just pages.',
 	paragraphs: [
-		'Adaptive web developer with 6+ years shipping scalable, high-performance interfaces — from design through production.',
-		'I care about clear UX, maintainable code, and collaborating closely so products feel fast and intentional.',
+		'Building for the web since 2017 — across media, client products, freelance work, and now my own digital products under Qurata.',
+		'My sweet spot is the whole loop: product thinking, interface, backend and payments, automation, and the details that make software feel fast, clear, and human.',
 	],
-	focusAreas: ['Frontend', 'Next.js', 'Design systems', 'Responsive UI'],
+	focusAreas: ['Fullstack products', 'Automation', 'Next.js', 'Design systems', 'Payments & data'],
 	email: 'anggah.net@gmail.com',
 	phone: '+6285795281435',
 	linkedin: 'https://linkedin.com/in/angga-hermawan/',
@@ -37,28 +37,62 @@ export const careerTimeline = [
 	},
 	{
 		year: '2019–Now',
-		role: 'Web Developer',
+		role: 'Fullstack / Web Developer',
 		company: 'PT Baezeni Digital Services',
 		type: 'fulltime' as const,
-		outcome: 'Delivering production UI across client products with modern frontend stacks.',
+		outcome: 'Delivering production web products across client work with modern fullstack stacks.',
 	},
 	{
 		year: '2021–now',
-		role: 'Freelance Frontend Developer',
+		role: 'Freelance Fullstack Developer',
 		company: 'Various Clients',
 		type: 'freelance' as const,
-		outcome: 'Partnering with teams to ship polished, responsive interfaces on demand.',
+		outcome: 'Partnering with teams to ship polished products and automation on demand.',
 	},
 ];
 
 export const getInTouchContent = {
 	eyebrow: 'Contact',
 	headline: "Let's work together",
-	support: "I'm open to freelance, remote, or full-time roles. Send a message or reach out directly.",
+	support: "Open to freelance, remote, or full-time work — especially products, automation, and fullstack builds. Send a message or reach out directly.",
 };
 
 export const projectsPageContent = {
 	eyebrow: 'Archive',
 	headline: 'Projects',
-	support: 'Selected client work with problem, solution, and results.',
+	support: 'Client work and products of my own — each with the problem, the build, and the result.',
+};
+
+export const productsContent = {
+	eyebrow: 'Products',
+	headline: 'Things I build and run myself.',
+	support:
+		'Client work taught me the craft. These products are where I own the whole loop — positioning, design, code, payments, and support.',
+	products: [
+		{
+			name: 'Undangan Syar\'i',
+			status: 'Live product',
+			description:
+				'Digital invitations for Islamic events — pernikahan, khitanan, aqiqah, tasyakuran, and silaturahmi — with music off by default and hijab-friendly design. 33 designs across five event types, guest book, RSVP, maps, and adab guidance built in.',
+			stack: ['Next.js', 'TypeScript', 'Supabase', 'Midtrans'],
+			href: 'https://undangan-syari.com',
+			cta: 'Visit live product',
+			caseStudy: '/projects/digital-syari-invitation',
+		},
+		{
+			name: 'Qurata',
+			status: 'Product studio · in progress',
+			description:
+				'The umbrella for my digital products — thoughtful software for everyday life. Undangan Syar\'i is its first live product; more is in the works.',
+			stack: ['Product strategy', 'Automation', 'Fullstack builds'],
+			href: 'https://qurata.vercell.app',
+			cta: 'See what is coming',
+			caseStudy: null,
+		},
+	],
+	automation: [
+		{ title: 'Payments & checkout', text: 'Midtrans integration, order flows, and the unglamorous edge cases around them.' },
+		{ title: 'Data & dashboards', text: 'Supabase/Postgres-backed tools, admin views, and reporting people actually use.' },
+		{ title: 'Workflow automation', text: 'Removing repetitive manual steps between forms, messages, and spreadsheets.' },
+	],
 };

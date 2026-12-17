@@ -2,22 +2,23 @@ import { ProjectsClient } from '@/components/Projects.client';
 import { getProjects } from '@/hooks/sanity/projectQueries';
 
 export const metadata = {
-	title: 'Projects',
+	title: 'Projects — Case Studies',
 	description:
-		'A showcase of selected projects by Angga Hermawan, highlighting his work in web development across various industries and technologies.',
-	keywords: ['Web Projects', 'Portfolio', 'Web Developer', 'Web Development', 'Frontend Developer', 'Angga Hermawan'],
+		'Case studies by Angga Hermawan — fullstack products, automation, and client work with React, Next.js, and TypeScript.',
+	keywords: ['Case Studies', 'Fullstack Developer', 'Product Builder', 'React', 'Next.js', 'TypeScript', 'Automation', 'Angga Hermawan'],
+	alternates: { canonical: '/projects' },
 	openGraph: {
-		title: 'Projects - Angga Hermawan',
+		title: 'Projects — Case Studies | Angga Hermawan',
 		description:
-			'A showcase of selected projects by Angga Hermawan, highlighting his work in web development across various industries and technologies.',
+			'Case studies by Angga Hermawan — fullstack products, automation, and client work with React, Next.js, and TypeScript.',
 		url: 'https://anggahermawan.com/projects',
 		type: 'website',
 	},
 	twitter: {
 		card: 'summary_large_image',
-		title: 'Projects - Angga Hermawan',
+		title: 'Projects — Case Studies | Angga Hermawan',
 		description:
-			'A showcase of selected projects by Angga Hermawan, highlighting his work in web development across various industries and technologies.',
+			'Case studies by Angga Hermawan — fullstack products, automation, and client work with React, Next.js, and TypeScript.',
 	},
 };
 

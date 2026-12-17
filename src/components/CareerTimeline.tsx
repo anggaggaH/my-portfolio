@@ -7,7 +7,7 @@ export function CareerTimeline() {
 				<p className='section-name'>Career</p>
 				<div>
 					<h2 id='career-title' className='section-title max-w-3xl'>
-						6+ years crafting digital interfaces for people, brands, and businesses.
+						Building for the web since 2017 — media, client products, and my own.
 					</h2>
 
 					<ol className='mt-12 border-t border-line'>

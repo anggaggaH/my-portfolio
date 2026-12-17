@@ -1,7 +1,8 @@
 const skillGroups: Record<string, string[]> = {
-	Frontend: ['React', 'Next.js', 'TypeScript', 'Vite', 'Vue.js', 'Gatsby.js'],
-	Styling: ['TailwindCSS', 'Bootstrap', 'Element Plus', 'Material UI', 'Sass'],
-	'Backend / BaaS': ['PHP'],
+	Frontend: ['React', 'Next.js', 'TypeScript', 'Vite', 'Vue', 'Gatsby'],
+	Styling: ['Tailwind CSS', 'Bootstrap', 'Element Plus', 'Material UI', 'Sass'],
+	'Backend / BaaS': ['Supabase', 'PostgreSQL', 'REST API', 'Midtrans', 'PHP'],
+	'Product & Automation': ['Payments', 'Dashboards', 'Workflow automation', 'Analytics'],
 	Tools: ['GitLab', 'GitHub', 'Cursor', 'VS Code'],
 };
 
@@ -12,7 +13,7 @@ export function SkillsSection() {
 				<p className='section-name'>Skills</p>
 				<div>
 					<h2 id='skills-title' className='section-title max-w-3xl'>
-						Modern tools and proven stacks to ship fast, scalable interfaces.
+						Fullstack tools to ship products — interface, data, payments, and automation.
 					</h2>
 					<p className='mt-4 font-serif text-lg text-slate'>Daily tooling: Cursor, VS Code, and AI assistants when they speed up the craft.</p>
 

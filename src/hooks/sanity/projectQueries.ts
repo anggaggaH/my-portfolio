@@ -1,4 +1,5 @@
 import { client } from '@/lib/sanity';
+import { sanityConfigured } from '@/sanity/env';
 import { Project } from '@/types/project';
 
 export async function getProjects({
@@ -10,6 +11,7 @@ export async function getProjects({
 	limit?: number;
 	sort?: 'asc' | 'desc';
 } = {}): Promise<Project[]> {
+	if (!sanityConfigured) return [];
 	const conditions = [`_type == "project"`];
 	if (favoriteOnly) conditions.push(`favorite == true`);
 
@@ -24,6 +26,8 @@ export async function getProjects({
     features,
     location,
     date,
+    projectLink,
+    githubLink,
     mainImage{
       asset->{
         url,
@@ -34,12 +38,17 @@ export async function getProjects({
     }
   }`;
 
-	return client.fetch(
-		query,
-		{},
-		{
-			cache: 'force-cache',
-			next: { tags: ['projects'] }, // For on-demand revalidation
-		}
-	);
+	try {
+		return await client.fetch(
+			query,
+			{},
+			{
+				cache: 'force-cache',
+				next: { tags: ['projects'] },
+			}
+		);
+	} catch (error) {
+		console.error('Failed to fetch projects from Sanity', error);
+		return [];
+	}
 }
