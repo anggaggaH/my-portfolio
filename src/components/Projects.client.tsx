@@ -72,7 +72,7 @@ function ProjectThumb({ project, sizes, className = '' }: { project: Project; si
 
 function PageHeader({ count }: { count: number }) {
 	return (
-		<header className='mb-12 md:mb-16'>
+		<header className='mb-8 md:mb-10'>
 			<Reveal y={36}><h1 className='text-6xl md:text-8xl font-bold tracking-tighter leading-[0.95]'>{projectsPageContent.headline}</h1></Reveal>
 			<p className='mt-6 font-serif text-xl text-slate max-w-[44ch]'>
 				{projectsPageContent.support}
@@ -259,7 +259,7 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 					<PageHeader count={projects?.length ?? 0} />
 
 
-					<div className='mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
+					<div className='mb-6 flex flex-col gap-4 md:flex-row md:items-end md:gap-6'>
 						<div className='w-full max-w-md'>
 							<label htmlFor='project-search' className='mb-2 block text-sm font-medium'>
 								Search projects
@@ -290,10 +290,10 @@ export function ProjectsClient({ projects }: { projects: Project[] }) {
 								))}
 							</select>
 						</div>
+						<p role='status' className='text-sm text-slate md:ml-auto md:pb-3'>
+							Showing {list.length} of {projects?.length ?? 0} projects
+						</p>
 					</div>
-					<p role='status' className='mb-8 text-sm text-slate'>
-						Showing {list.length} of {projects?.length ?? 0} projects
-					</p>
 					{list.length === 0 ? (
 						<div className='py-16 space-y-5'>
 							<p className='font-serif text-xl text-slate'>No projects match that search yet. Try a different term or technology.</p>
