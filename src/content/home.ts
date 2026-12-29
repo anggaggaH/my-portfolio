@@ -76,7 +76,7 @@ export const productsContent = {
 			name: 'Undangan Syar\'i',
 			status: 'Live product',
 			description:
-				'Digital invitations for Islamic events — pernikahan, khitanan, aqiqah, tasyakuran, and silaturahmi — with music off by default and hijab-friendly design. 33 designs across five event types, guest book, RSVP, maps, and adab guidance built in.',
+				'Digital invitations for Islamic events: pernikahan, khitanan, aqiqah, tasyakuran, and silaturahmi, with music off by default and hijab-friendly design. 36 designs across five event types (24 Reguler and 12 Premium), guest book, RSVP, maps, and adab guidance built in.',
 			stack: ['Next.js', 'TypeScript', 'Supabase', 'Midtrans'],
 			href: 'https://undangan-syari.com',
 			cta: 'Visit live product',
@@ -84,12 +84,12 @@ export const productsContent = {
 		},
 		{
 			name: 'Qurata',
-			status: 'Product studio · in progress',
+			status: 'Product studio',
 			description:
-				'The umbrella for my digital products — thoughtful software for everyday life. Undangan Syar\'i is its first live product; more is in the works.',
-			stack: ['Product strategy', 'Automation', 'Fullstack builds'],
+				'The studio behind my own products: Undangan Syar\'i for Islamic event invitations, Qanaah for family finance and zakat, and Nur Tab, a browser extension live on Firefox (v1.3.0) with a Chrome version prepared.',
+			stack: ['Undangan Syar\'i', 'Qanaah', 'Nur Tab'],
 			href: 'https://qurata.vercel.app',
-			cta: 'See what is coming',
+			cta: 'Visit Qurata',
 			caseStudy: null,
 		},
 	],
