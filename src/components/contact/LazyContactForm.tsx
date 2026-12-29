@@ -3,8 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-// Defer EmailJS + reCAPTCHA until the contact section approaches the viewport,
-// so the badge/script never load over the hero.
+// Defer the contact form until the section approaches the viewport.
 const ContactForm = dynamic(() => import('./ContactForm').then((m) => m.ContactForm), {
 	ssr: false,
 	loading: () => <p className='text-sm text-slate'>Loading form…</p>,
@@ -34,7 +33,7 @@ export function LazyContactForm() {
 		<div ref={ref} className='min-h-[28rem]'>
 			{visible ? <ContactForm /> : <p className='text-sm text-slate'>Contact form loads as you scroll here.</p>}
 			<p className='mt-6 text-xs leading-relaxed text-slate'>
-				Your name, email, and message are used only to reply to you. The form is protected by reCAPTCHA.
+				Your name, email, and message are used only to reply to you.
 			</p>
 		</div>
 	);

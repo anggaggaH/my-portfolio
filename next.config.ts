@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google.com https://www.gstatic.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.sanity.io https://www.google-analytics.com https://www.googletagmanager.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.api.sanity.io https://cdn.sanity.io https://api.emailjs.com https://www.google-analytics.com https://region1.google-analytics.com",
-  "frame-src https://www.google.com https://recaptcha.google.com",
+  "connect-src 'self' https://*.api.sanity.io https://cdn.sanity.io https://www.google-analytics.com https://region1.google-analytics.com",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
