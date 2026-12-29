@@ -31,7 +31,7 @@ The site showcases projects (CMS-driven), skills, career timeline, and a contact
 | CMS | Sanity v3 (headless) |
 | Data fetching | Server-side GROQ fetch + TanStack React Query (client hooks) |
 | Email | EmailJS |
-| Security | Google reCAPTCHA v3 |
+| Security | Invisible anti-spam in `/api/contact` (honeypot, signed timing token, rate limit, origin check, heuristics) |
 | Analytics | Google Analytics (G-51HCY01QZ4) |
 | Icons | lucide-react, react-icons |
 | Lightbox | yet-another-react-lightbox |
@@ -53,7 +53,7 @@ my-portfolio/
 │   │   ├── contact/            # Redirects to /#get-in-touch
 │   │   └── projects/           # Projects list + [slug] detail pages
 │   ├── components/             # React components (sections, UI, cards)
-│   │   └── contact/            # Shared ContactForm (EmailJS + reCAPTCHA)
+│   │   └── contact/            # Shared ContactForm (posts to /api/contact)
 │   ├── content/                # Static homepage copy (about, career, CTA)
 │   ├── hooks/                  # Custom hooks + Sanity query helpers
 │   │   └── sanity/             # Server-side GROQ fetch functions
@@ -94,7 +94,7 @@ my-portfolio/
 4. `FeaturedProjects` — up to 4 Sanity projects where `favorite == true` (`id="featured-projects"`)
 5. `SkillsSection` — static tech stack badges (`id="skills"`)
 6. `CareerTimeline` — static career data (`id="career"`)
-7. `GetInTouchSection` — EmailJS form + social links (`id="get-in-touch"`)
+7. `GetInTouchSection` — contact form + social links (`id="get-in-touch"`)
 
 > **Note:** `CertificatesSection` exists but is commented out on the homepage.
 
@@ -210,13 +210,17 @@ NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
 NEXT_PUBLIC_SANITY_API_VERSION=2025-04-22   # optional, has defaults
 
-# EmailJS (contact form)
+# EmailJS (contact form, sent server-side from /api/contact)
 NEXT_PUBLIC_EMAIL_SERVICE=
 NEXT_PUBLIC_EMAIL_TEMPLATE=
 NEXT_PUBLIC_EMAIL_PUBLIC_KEY=
-
-# reCAPTCHA v3
-NEXT_PUBLIC_CAPTCHA_SITE_KEY=
+# Optional server-only overrides / strict-mode private key
+# EMAILJS_SERVICE_ID=
+# EMAILJS_TEMPLATE_ID=
+# EMAILJS_PUBLIC_KEY=
+# EMAILJS_PRIVATE_KEY=
+# Optional but recommended: signs the anti-spam timing token
+# CONTACT_ANTISPAM_SECRET=
 
 # Optional
 NEXT_PUBLIC_MODE=production   # controls Sanity CDN in src/lib/sanity.ts
@@ -281,7 +285,7 @@ Match existing animation patterns when adding sections.
 | `ProjectsClient` | `components/Projects.client.tsx` | Projects list with cursor-following preview |
 | `ProjectHero` | `components/ui/Card/ProjectHero.tsx` | Detail page hero with blurred bg |
 | `GetInTouchSection` | `components/GetInTouchSection.tsx` | Homepage contact form (`#get-in-touch`) |
-| `ContactForm` | `components/contact/ContactForm.tsx` | EmailJS + reCAPTCHA form |
+| `ContactForm` | `components/contact/ContactForm.tsx` | Contact form posting to `/api/contact` (anti-spam + server-side EmailJS) |
 | `PageWrapper` | `components/ui/PageWrapper.tsx` | Fade-in page transition wrapper |
 | `SectionWrapper` | `components/ui/SectionWrapper.tsx` | Homepage section with divider |
 | `ScrollManager` | `components/ui/ScrollManager.tsx` | Hash scroll on homepage load |
