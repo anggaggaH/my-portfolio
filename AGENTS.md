@@ -214,7 +214,9 @@ NEXT_PUBLIC_SANITY_API_VERSION=2025-04-22   # optional, has defaults
 NEXT_PUBLIC_EMAIL_SERVICE=
 NEXT_PUBLIC_EMAIL_TEMPLATE=
 NEXT_PUBLIC_EMAIL_PUBLIC_KEY=
-# Optional server-only overrides / strict-mode private key
+# Server-only overrides. EMAILJS_PRIVATE_KEY is required in EmailJS strict
+# mode, and Account > Security > "Allow EmailJS API for non-browser
+# applications" must be ON or server-side sends fail with 403.
 # EMAILJS_SERVICE_ID=
 # EMAILJS_TEMPLATE_ID=
 # EMAILJS_PUBLIC_KEY=
