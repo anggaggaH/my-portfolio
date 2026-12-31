@@ -74,6 +74,7 @@ export const productsContent = {
 	products: [
 		{
 			name: 'Undangan Syar\'i',
+			mark: 'undangan' as const,
 			status: 'Live product',
 			description:
 				'Digital invitations for Islamic events: pernikahan, khitanan, aqiqah, tasyakuran, and silaturahmi, with music off by default and hijab-friendly design. 36 designs across five event types (24 Reguler and 12 Premium), guest book, RSVP, maps, and adab guidance built in.',
@@ -84,6 +85,7 @@ export const productsContent = {
 		},
 		{
 			name: 'Qurata',
+			mark: 'qurata' as const,
 			status: 'Product studio',
 			description:
 				'The studio behind my own products: Undangan Syar\'i for Islamic event invitations, Qanaah for family finance and zakat, and Nur Tab, a browser extension live on Firefox (v1.3.0) with a Chrome version prepared.',
