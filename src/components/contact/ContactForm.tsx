@@ -1,62 +1,114 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { msUntilTokenReady } from '@/lib/contact/form-timing';
+
+const SUCCESS_VISIBLE_MS = 6_000;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Invisible anti-spam, no visible captcha: a honeypot field, a server-issued
  * render timestamp (minimum fill time), and server-side validation, rate
  * limiting, origin check, and spam heuristics in /api/contact.
+ *
+ * After a successful send the form resets, the success note auto-dismisses,
+ * and a fresh timing token is fetched so a second legitimate message can be
+ * sent straight away. Editing the form clears any stale status, and
+ * validation runs in the submit handler (noValidate) so a blocked submit
+ * always replaces the old success note with a visible error instead of
+ * silently doing nothing behind it.
  */
 export function ContactForm() {
 	const formRef = useRef<HTMLFormElement>(null);
 	const [formToken, setFormToken] = useState('');
+	const tokenIssuedAtRef = useRef<number | null>(null);
 	const [isSent, setIsSent] = useState(false);
 	const [error, setError] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
-	useEffect(() => {
-		let cancelled = false;
-		fetch('/api/contact')
-			.then((res) => (res.ok ? res.json() : null))
-			.then((data) => {
-				if (!cancelled && data?.formToken) setFormToken(data.formToken);
-			})
-			.catch(() => {
-				// The server rejects tokenless submits with a refresh hint.
-			});
-		return () => {
-			cancelled = true;
-		};
+	const refreshFormToken = useCallback(async () => {
+		try {
+			const res = await fetch('/api/contact');
+			const data = res.ok ? await res.json().catch(() => null) : null;
+			if (data?.formToken) {
+				setFormToken(data.formToken);
+				tokenIssuedAtRef.current = Date.now();
+			}
+		} catch {
+			// The server rejects tokenless submits with a refresh hint.
+		}
 	}, []);
+
+	useEffect(() => {
+		void refreshFormToken();
+	}, [refreshFormToken]);
+
+	// Success is a transient confirmation, not a permanent banner: dismiss it
+	// so it can never be mistaken for the result of a later submit.
+	useEffect(() => {
+		if (!isSent) return;
+		const timer = setTimeout(() => setIsSent(false), SUCCESS_VISIBLE_MS);
+		return () => clearTimeout(timer);
+	}, [isSent]);
+
+	const clearStatus = () => {
+		if (isSent) setIsSent(false);
+		if (error) setError('');
+	};
 
 	const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		if (!formRef.current || isSubmitting) return;
 
 		const data = new FormData(formRef.current);
+		const name = String(data.get('name') ?? '').trim();
+		const email = String(data.get('email') ?? '').trim();
+		const message = String(data.get('message') ?? '').trim();
+
+		setIsSent(false);
+		if (name.length < 2 || !EMAIL_RE.test(email) || message.length < 10) {
+			setError('Please add your name, a valid email, and a message of at least 10 characters.');
+			return;
+		}
+
 		setIsSubmitting(true);
 		setError('');
-		setIsSent(false);
 		try {
+			// A token fetched right after the previous send is younger than the
+			// server's minimum fill time. Wait out the remainder (button shows
+			// Sending…) instead of posting instantly and bouncing as too-fast.
+			const waitMs = msUntilTokenReady(tokenIssuedAtRef.current, Date.now());
+			if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+
 			const response = await fetch('/api/contact', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					name: data.get('name'),
-					email: data.get('email'),
-					message: data.get('message'),
-					company: data.get('company'),
+					name,
+					email,
+					message,
+					company: data.get('fax_number'),
 					formToken,
 				}),
 			});
 			const result = await response.json().catch(() => null);
 			if (!response.ok) {
 				setError(result?.error || 'Failed to send message. Try again.');
+				// A stale-token rejection needs a fresh token before retrying.
+				if (response.status === 400) void refreshFormToken();
 				return;
 			}
 			setIsSent(true);
 			formRef.current?.reset();
+			// Fresh token for the next message; prefer the one the server
+			// returned with the success response, fall back to fetching.
+			if (result?.formToken) {
+				setFormToken(result.formToken);
+				tokenIssuedAtRef.current = Date.now();
+			} else {
+				void refreshFormToken();
+			}
 		} catch {
 			setError('Failed to send message. Try again.');
 		} finally {
@@ -65,7 +117,13 @@ export function ContactForm() {
 	};
 
 	return (
-		<form ref={formRef} onSubmit={sendEmail} className='relative flex flex-col gap-6'>
+		<form
+			ref={formRef}
+			onSubmit={sendEmail}
+			onInput={clearStatus}
+			noValidate
+			className='relative flex flex-col gap-6'
+		>
 			<div>
 				<label className='block mb-2 text-sm font-medium text-ink' htmlFor='name'>
 					Name
@@ -107,10 +165,13 @@ export function ContactForm() {
 				/>
 			</div>
 
-			{/* Honeypot: hidden from people, tempting to bots that fill every field. */}
+			{/* Honeypot: hidden from people, tempting to bots that fill every
+			    field. Named like a fax field so browser autofill (which maps
+			    "company" to the saved organization) never fills it for a
+			    real visitor and silently swallows their message. */}
 			<div aria-hidden='true' className='absolute -left-[9999px] top-auto h-px w-px overflow-hidden'>
-				<label htmlFor='company'>Company</label>
-				<input id='company' name='company' type='text' tabIndex={-1} autoComplete='off' />
+				<label htmlFor='fax_number'>Fax</label>
+				<input id='fax_number' name='fax_number' type='text' tabIndex={-1} autoComplete='off' />
 			</div>
 
 			<button

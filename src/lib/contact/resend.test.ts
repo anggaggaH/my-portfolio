@@ -48,6 +48,15 @@ test('email sets reply-to and escapes subject and HTML body', () => {
 	assert.match(email.text, /Second line & more/);
 });
 
+test('consecutive messages get distinct subjects so Gmail does not thread them', () => {
+	const config = { apiKey: 're_test', toEmail: 'me@example.com', fromEmail: 'Contact <contact@example.com>' };
+	const first = buildResendEmail({ name: 'Jane', email: 'jane@example.com', message: 'First message about a role.' }, config);
+	const second = buildResendEmail({ name: 'Jane', email: 'jane@example.com', message: 'Second message with more detail.' }, config);
+	assert.notEqual(first.subject, second.subject);
+	assert.match(first.subject, /First message/);
+	assert.match(second.subject, /Second message/);
+});
+
 test('send posts to Resend with bearer auth and mocked provider', async () => {
 	let seenUrl = '';
 	let seenInit: RequestInit | undefined;

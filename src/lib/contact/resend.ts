@@ -40,7 +40,12 @@ function singleLine(value: string): string {
 export function buildResendEmail(message: ContactMessage, config: ResendConfig) {
 	const name = singleLine(message.name);
 	const email = singleLine(message.email);
-	const subject = `Portfolio contact from ${name}`;
+	// Include a message excerpt so consecutive messages from the same sender
+	// get distinct subjects. With an identical subject, Gmail threads them
+	// into one conversation and the second message looks like it never
+	// arrived in the inbox list.
+	const excerpt = singleLine(message.message).slice(0, 60);
+	const subject = `Portfolio contact from ${name}: ${excerpt}`;
 	const text = [
 		`Name: ${name}`,
 		`Email: ${email}`,

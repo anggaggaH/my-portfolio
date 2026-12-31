@@ -1,4 +1,8 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+
+export const RATE_LIMIT_MAX = 2;
+export const RATE_LIMIT_WINDOW_MS = 30 * 60 * 1000;
+export const DUPLICATE_WINDOW_MS = 30 * 60 * 1000;
 
 export const MIN_FILL_MS = 2_500;
 export const MAX_TOKEN_AGE_MS = 2 * 60 * 60 * 1000;
@@ -125,17 +129,33 @@ export function evaluateContactPayload(
  * map, so it slows bursts rather than guaranteeing a global cap. */
 const buckets = new Map<string, number[]>();
 
-export function checkRateLimit(
+function recentHits(key: string, now: number, windowMs: number): number[] {
+	const recent = (buckets.get(key) ?? []).filter((at) => now - at < windowMs);
+	buckets.set(key, recent);
+	return recent;
+}
+
+/**
+ * Peek without consuming: the route checks this before sending and only
+ * records a hit after the provider accepts the message, so failed attempts
+ * (provider outage, misconfiguration) never burn a visitor's allowance and
+ * a legitimate second message within the window still goes through.
+ */
+export function isRateLimited(
 	key: string,
 	now: number,
-	limit = 3,
-	windowMs = 10 * 60 * 1000
+	limit = RATE_LIMIT_MAX,
+	windowMs = RATE_LIMIT_WINDOW_MS
 ): boolean {
-	const recent = (buckets.get(key) ?? []).filter((at) => now - at < windowMs);
-	if (recent.length >= limit) {
-		buckets.set(key, recent);
-		return false;
-	}
+	return recentHits(key, now, windowMs).length >= limit;
+}
+
+export function recordRateLimitHit(
+	key: string,
+	now: number,
+	windowMs = RATE_LIMIT_WINDOW_MS
+): void {
+	const recent = recentHits(key, now, windowMs);
 	recent.push(now);
 	buckets.set(key, recent);
 	if (buckets.size > 1000) {
@@ -143,7 +163,52 @@ export function checkRateLimit(
 			if (hits.every((at) => now - at >= windowMs)) buckets.delete(bucketKey);
 		}
 	}
+}
+
+export function checkRateLimit(
+	key: string,
+	now: number,
+	limit = RATE_LIMIT_MAX,
+	windowMs = RATE_LIMIT_WINDOW_MS
+): boolean {
+	if (isRateLimited(key, now, limit, windowMs)) return false;
+	recordRateLimitHit(key, now, windowMs);
 	return true;
+}
+
+/** Duplicate suppression: the same sender resubmitting the identical
+ * message (double click, retry after a confusing success state) is told it
+ * already arrived instead of delivering a second copy. A different message
+ * from the same person is unaffected. Fingerprints are hashes, never the
+ * submitted values, and expire with the window. */
+const fingerprints = new Map<string, number>();
+
+export function messageFingerprint(message: ContactMessage): string {
+	const normalized = `${message.email.trim().toLowerCase()}\n${message.message.trim().replace(/\s+/g, ' ').toLowerCase()}`;
+	return createHash('sha256').update(normalized).digest('hex');
+}
+
+export function isDuplicateMessage(
+	fingerprint: string,
+	now: number,
+	windowMs = DUPLICATE_WINDOW_MS
+): boolean {
+	const seenAt = fingerprints.get(fingerprint);
+	if (seenAt === undefined) return false;
+	if (now - seenAt >= windowMs) {
+		fingerprints.delete(fingerprint);
+		return false;
+	}
+	return true;
+}
+
+export function recordMessageFingerprint(fingerprint: string, now: number): void {
+	fingerprints.set(fingerprint, now);
+	if (fingerprints.size > 1000) {
+		for (const [key, seenAt] of fingerprints) {
+			if (now - seenAt >= DUPLICATE_WINDOW_MS) fingerprints.delete(key);
+		}
+	}
 }
 
 export function isSameOrigin(origin: string | null, host: string | null): boolean {
