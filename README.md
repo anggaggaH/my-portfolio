@@ -13,7 +13,7 @@ A modern developer portfolio website built with **Next.js 15**, **Sanity CMS**, 
 - 🎯 Career timeline with scroll-triggered animations
 - 🛠️ Tech stack badges with hover effects
 - 📃 Certificate display cards
-- 📬 Contact form with EmailJS + invisible anti-spam (honeypot, timing, rate limit)
+- 📬 Contact form with Resend + invisible anti-spam (honeypot, timing, rate limit)
 - 🚀 Deployed on [Vercel](https://vercel.com)
 
 ---
@@ -23,7 +23,7 @@ A modern developer portfolio website built with **Next.js 15**, **Sanity CMS**, 
 - **Frontend**: [Next.js 15](https://nextjs.org), [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org)
 - **Styling**: [TailwindCSS](https://tailwindcss.com), [Framer Motion](https://www.framer.com/motion/)
 - **CMS**: [Sanity Studio](https://www.sanity.io/)
-- **Email & Security**: [EmailJS](https://www.emailjs.com/) sent server-side, layered anti-spam in `/api/contact`
+- **Email & Security**: [Resend](https://resend.com/) sent server-side, layered anti-spam in `/api/contact`
 - **Deployment**: [Vercel](https://vercel.com)
 
 ---

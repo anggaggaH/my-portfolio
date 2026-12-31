@@ -30,7 +30,7 @@ The site showcases projects (CMS-driven), skills, career timeline, and a contact
 | Animation | Framer Motion |
 | CMS | Sanity v3 (headless) |
 | Data fetching | Server-side GROQ fetch + TanStack React Query (client hooks) |
-| Email | EmailJS |
+| Email | Resend |
 | Security | Invisible anti-spam in `/api/contact` (honeypot, signed timing token, rate limit, origin check, heuristics) |
 | Analytics | Google Analytics (G-51HCY01QZ4) |
 | Icons | lucide-react, react-icons |
@@ -210,17 +210,15 @@ NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=
 NEXT_PUBLIC_SANITY_API_VERSION=2025-04-22   # optional, has defaults
 
-# EmailJS (contact form, sent server-side from /api/contact)
-NEXT_PUBLIC_EMAIL_SERVICE=
-NEXT_PUBLIC_EMAIL_TEMPLATE=
-NEXT_PUBLIC_EMAIL_PUBLIC_KEY=
-# Server-only overrides. EMAILJS_PRIVATE_KEY is required in EmailJS strict
-# mode, and Account > Security > "Allow EmailJS API for non-browser
-# applications" must be ON or server-side sends fail with 403.
-# EMAILJS_SERVICE_ID=
-# EMAILJS_TEMPLATE_ID=
-# EMAILJS_PUBLIC_KEY=
-# EMAILJS_PRIVATE_KEY=
+# Resend (contact form, sent server-side from /api/contact)
+RESEND_API_KEY=
+# Optional; defaults to anggah.net@gmail.com
+# CONTACT_TO_EMAIL=
+# Optional; defaults to Portfolio Contact <onboarding@resend.dev>.
+# Until a domain is verified in Resend, that sender can only deliver to
+# the Resend account owner's own email. After verification, use an
+# address on the verified domain.
+# CONTACT_FROM_EMAIL=
 # Optional but recommended: signs the anti-spam timing token
 # CONTACT_ANTISPAM_SECRET=
 
@@ -287,7 +285,7 @@ Match existing animation patterns when adding sections.
 | `ProjectsClient` | `components/Projects.client.tsx` | Projects list with cursor-following preview |
 | `ProjectHero` | `components/ui/Card/ProjectHero.tsx` | Detail page hero with blurred bg |
 | `GetInTouchSection` | `components/GetInTouchSection.tsx` | Homepage contact form (`#get-in-touch`) |
-| `ContactForm` | `components/contact/ContactForm.tsx` | Contact form posting to `/api/contact` (anti-spam + server-side EmailJS) |
+| `ContactForm` | `components/contact/ContactForm.tsx` | Contact form posting to `/api/contact` (anti-spam + server-side Resend) |
 | `PageWrapper` | `components/ui/PageWrapper.tsx` | Fade-in page transition wrapper |
 | `SectionWrapper` | `components/ui/SectionWrapper.tsx` | Homepage section with divider |
 | `ScrollManager` | `components/ui/ScrollManager.tsx` | Hash scroll on homepage load |
