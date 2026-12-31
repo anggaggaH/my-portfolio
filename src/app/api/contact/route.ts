@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import {
-	checkRateLimit,
 	evaluateContactPayload,
+	isDuplicateMessage,
+	isRateLimited,
 	isSameOrigin,
 	issueFormToken,
+	messageFingerprint,
+	recordMessageFingerprint,
+	recordRateLimitHit,
 	type ContactPayload,
 } from '@/lib/contact/antispam';
 import { resolveResendConfig, sendViaResend, ResendSendError } from '@/lib/contact/resend';
@@ -41,13 +45,31 @@ export async function POST(request: Request) {
 	const verdict = evaluateContactPayload(payload, Date.now(), secret());
 	if (!verdict.ok) {
 		// Honeypot hits get a fake success so bots learn nothing.
-		if (verdict.reason === 'honeypot') return NextResponse.json({ ok: true });
+		if (verdict.reason === 'honeypot')
+			return NextResponse.json({ ok: true, formToken: issueFormToken(Date.now(), secret()) });
 		return NextResponse.json({ error: verdict.message }, { status: 400 });
 	}
 
-	if (!checkRateLimit(clientIp(request), Date.now())) {
+	const fingerprint = messageFingerprint(verdict.value);
+	if (isDuplicateMessage(fingerprint, Date.now())) {
 		return NextResponse.json(
-			{ error: 'Too many messages from this connection. Please wait a few minutes, or use WhatsApp.' },
+			{
+				error:
+					'This exact message was already sent. If you need to add something, change the message and send again, or use WhatsApp.',
+			},
+			{ status: 409 }
+		);
+	}
+
+	// 2 delivered messages per 30 minutes per IP. Only successful sends
+	// consume the allowance (recorded after Resend accepts), so a second
+	// legitimate, different message still goes through.
+	if (isRateLimited(clientIp(request), Date.now())) {
+		return NextResponse.json(
+			{
+				error:
+					'Too many messages from this connection. Please wait 30 minutes before sending another, or use WhatsApp.',
+			},
 			{ status: 429 }
 		);
 	}
@@ -80,5 +102,10 @@ export async function POST(request: Request) {
 		);
 	}
 
-	return NextResponse.json({ ok: true });
+	recordRateLimitHit(clientIp(request), Date.now());
+	recordMessageFingerprint(fingerprint, Date.now());
+
+	// Fresh timing token so the form can accept a second message right away
+	// without reusing the token from the first submit.
+	return NextResponse.json({ ok: true, formToken: issueFormToken(Date.now(), secret()) });
 }

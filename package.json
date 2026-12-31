@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/contact/antispam.test.ts src/lib/contact/resend.test.ts"
+    "test": "node --test src/lib/contact/antispam.test.ts src/lib/contact/resend.test.ts src/lib/contact/form-timing.test.ts"
   },
   "dependencies": {
     "@sanity/image-url": "^1.1.0",
