@@ -6,6 +6,7 @@ import {
 	issueFormToken,
 	type ContactPayload,
 } from '@/lib/contact/antispam';
+import { resolveResendConfig, sendViaResend, ResendSendError } from '@/lib/contact/resend';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,16 +52,12 @@ export async function POST(request: Request) {
 		);
 	}
 
-	// EmailJS is called from the server so the anti-spam layers above cannot
-	// be bypassed by posting straight to EmailJS with the public key.
-	// Account setup this depends on (EmailJS dashboard, Account > Security):
-	// "Allow EmailJS API for non-browser applications" must be ON, otherwise
-	// EmailJS rejects server calls with 403. In strict mode the private key
-	// (EMAILJS_PRIVATE_KEY, sent as accessToken) is also required.
-	const serviceId = process.env.EMAILJS_SERVICE_ID || process.env.NEXT_PUBLIC_EMAIL_SERVICE;
-	const templateId = process.env.EMAILJS_TEMPLATE_ID || process.env.NEXT_PUBLIC_EMAIL_TEMPLATE;
-	const publicKey = process.env.EMAILJS_PUBLIC_KEY || process.env.NEXT_PUBLIC_EMAIL_PUBLIC_KEY;
-	if (!serviceId || !templateId || !publicKey) {
+	// Resend is called from the server so the anti-spam layers above cannot
+	// be bypassed from the browser. RESEND_API_KEY is required. Until a
+	// domain is verified in Resend, the default onboarding@resend.dev sender
+	// can only deliver to the Resend account owner's own email address.
+	const resendConfig = resolveResendConfig(process.env);
+	if (!resendConfig) {
 		return NextResponse.json(
 			{ error: 'Contact form is temporarily unavailable. Please use WhatsApp or email.' },
 			{ status: 503 }
@@ -68,36 +65,14 @@ export async function POST(request: Request) {
 	}
 
 	try {
-		const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				service_id: serviceId,
-				template_id: templateId,
-				user_id: publicKey,
-				// Required when the EmailJS account uses strict mode.
-				...(process.env.EMAILJS_PRIVATE_KEY
-					? { accessToken: process.env.EMAILJS_PRIVATE_KEY }
-					: {}),
-				template_params: {
-					...verdict.value,
-					// Aliases for templates using the EmailJS default variable names.
-					from_name: verdict.value.name,
-					from_email: verdict.value.email,
-					reply_to: verdict.value.email,
-				},
-			}),
-		});
-		if (!response.ok) {
-			// Log status + provider message only, never the submitted values,
-			// so Vercel logs name the real cause (e.g. non-browser API off).
-			const detail = (await response.text().catch(() => '')).slice(0, 300);
-			console.error(`[contact] EmailJS send failed: ${response.status} ${detail}`);
-			throw new Error(`EmailJS responded ${response.status}`);
-		}
+		await sendViaResend(verdict.value, resendConfig);
 	} catch (error) {
-		if (!(error instanceof Error && error.message.startsWith('EmailJS responded'))) {
-			console.error('[contact] EmailJS send error:', error instanceof Error ? error.message : 'unknown');
+		// Log provider status/detail only, never submitted values, so Vercel
+		// logs name the real cause (e.g. unverified domain or recipient).
+		if (error instanceof ResendSendError) {
+			console.error(`[contact] Resend send failed: ${error.status} ${error.detail}`);
+		} else {
+			console.error('[contact] Resend send error:', error instanceof Error ? error.message : 'unknown');
 		}
 		return NextResponse.json(
 			{ error: 'Failed to send message. Try again, or reach Angga on WhatsApp.' },
