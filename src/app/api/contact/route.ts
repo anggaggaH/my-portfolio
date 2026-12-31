@@ -53,6 +53,10 @@ export async function POST(request: Request) {
 
 	// EmailJS is called from the server so the anti-spam layers above cannot
 	// be bypassed by posting straight to EmailJS with the public key.
+	// Account setup this depends on (EmailJS dashboard, Account > Security):
+	// "Allow EmailJS API for non-browser applications" must be ON, otherwise
+	// EmailJS rejects server calls with 403. In strict mode the private key
+	// (EMAILJS_PRIVATE_KEY, sent as accessToken) is also required.
 	const serviceId = process.env.EMAILJS_SERVICE_ID || process.env.NEXT_PUBLIC_EMAIL_SERVICE;
 	const templateId = process.env.EMAILJS_TEMPLATE_ID || process.env.NEXT_PUBLIC_EMAIL_TEMPLATE;
 	const publicKey = process.env.EMAILJS_PUBLIC_KEY || process.env.NEXT_PUBLIC_EMAIL_PUBLIC_KEY;
@@ -71,15 +75,30 @@ export async function POST(request: Request) {
 				service_id: serviceId,
 				template_id: templateId,
 				user_id: publicKey,
-				// Only needed when the EmailJS account uses strict mode.
+				// Required when the EmailJS account uses strict mode.
 				...(process.env.EMAILJS_PRIVATE_KEY
 					? { accessToken: process.env.EMAILJS_PRIVATE_KEY }
 					: {}),
-				template_params: verdict.value,
+				template_params: {
+					...verdict.value,
+					// Aliases for templates using the EmailJS default variable names.
+					from_name: verdict.value.name,
+					from_email: verdict.value.email,
+					reply_to: verdict.value.email,
+				},
 			}),
 		});
-		if (!response.ok) throw new Error(`EmailJS responded ${response.status}`);
-	} catch {
+		if (!response.ok) {
+			// Log status + provider message only, never the submitted values,
+			// so Vercel logs name the real cause (e.g. non-browser API off).
+			const detail = (await response.text().catch(() => '')).slice(0, 300);
+			console.error(`[contact] EmailJS send failed: ${response.status} ${detail}`);
+			throw new Error(`EmailJS responded ${response.status}`);
+		}
+	} catch (error) {
+		if (!(error instanceof Error && error.message.startsWith('EmailJS responded'))) {
+			console.error('[contact] EmailJS send error:', error instanceof Error ? error.message : 'unknown');
+		}
 		return NextResponse.json(
 			{ error: 'Failed to send message. Try again, or reach Angga on WhatsApp.' },
 			{ status: 502 }
